@@ -42,3 +42,20 @@ at 0 or 1** with no control variates.
 - These comparisons are exploratory. Intervals describe the specific trained
   policies and simulated scenarios. Five seeds give limited evidence about
   training variability. The exercise does not test a live trading edge.
+
+## Reproduction
+
+Finish the [base study](../docs/study-method.md) first. With the deep extra
+installed, run the following commands from the root directory.
+
+```bash
+for mode in posterior innovation; do
+  .venv/bin/python experiments/fit.py --reward-mode "$mode" --workers 1 --out "runs/rewards/$mode"
+done
+.venv/bin/python experiments/reward_score.py --root runs/primary --out runs/rewards
+```
+
+Scores go to `runs/rewards/scores/<steps>/`. To run only a missing comparison
+after an interruption, add `--budget 131072` or the relevant budget. The
+[derivation and worked example](../docs/rewards.md) explain why controlling
+the pre-fill position matters.

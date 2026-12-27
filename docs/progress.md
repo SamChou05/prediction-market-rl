@@ -25,3 +25,4 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 09:20 | Completed the 45 corrected primary fits. | 17,817,600 training transitions across three algorithms, three budgets and five seeds. |
 | 09:21 | Completed the historical diagnostic. | 5,760 simulated policy-market rows from 320 eligible events. Every active policy had negative mean settled P&L under the strict snapshot rule. |
 | 09:23 | Added inference examples for the first training seed. | All three checkpoints load and reconcile terminal rewards under the base evaluator. |
+| 09:24 | Reviewed the 5,000 paired default test scenarios. | The inventory rule led on mean reward. Registered an [eight-session prospective check](../experiments/stream-protocol.md) to study fill assumptions with anonymous trade prints. |

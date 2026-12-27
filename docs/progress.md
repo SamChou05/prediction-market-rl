@@ -17,3 +17,6 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 08:55 | Added a standalone interactive episode explorer to the demo. | Verified policy switches, keyboard navigation, settlement and layout at 320, 390 and 1280 pixels. Confirmed the built wheel includes the page. |
 | 08:56 | Fixed the historical evaluation design before computing policy results. | [Coverage and execution assumptions](../experiments/archive-protocol.md) include all 320 eligible markets and retain inventory across gaps. |
 | 08:57 | Started a one-session paper replay consistency check. | Q-table trained for 1,048,576 steps with seed 11. Compare every recorded decision and the summary with offline replay. |
+| 08:58 | Reproduced the demo in a clean GitHub clone. | The model, CSV, summary and HTML matched byte for byte, with no neural or archive packages installed. |
+| 09:02 | Completed the live Q-table paper test. | 60 GET attempts, one future server timestamp rejected, 59 observations, one gap, zero simulated fills. Every decision and summary matched offline replay byte for byte. |
+| 09:03 | Added historical scoring and a follow-up experiment design. | All 245 current tests passed. [Training reward experiment](../experiments/reward-protocol.md) changes only training targets. |

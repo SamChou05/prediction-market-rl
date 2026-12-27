@@ -31,6 +31,11 @@ def test_numpy_matches_sb3(monkeypatch, algorithm, budget, tmp_path):
     assert saved.metadata == model.metadata
     assert saved.metadata["actual_steps"] == budget
     assert saved.metadata["requested_steps"] == 129
+    params = saved.metadata["hyperparameters"]
+    if algorithm == "dqn":
+        assert params["action_space_seed"] == 77 + 3 * 2**32
+    else:
+        assert "action_space_seed" not in params
 
     env = MarketEnv()
     env.observation_space.seed(456)
@@ -74,3 +79,32 @@ def test_reject_mislabeled_neural_network(tmp_path):
     model.metadata["algorithm"] = "ppo"
     with pytest.raises(ValueError, match="architecture or algorithm"):
         model.save(tmp_path / "mislabeled.json")
+
+
+@pytest.mark.parametrize("seed", [0, 2**32 - 1])
+def test_dqn_exploration_has_its_own_stream(monkeypatch, seed):
+    # Observe the draws SB3 actually makes, including the initial random actions.
+    env = MarketEnv(MarketConfig(steps=16))
+    monkeypatch.setattr("pmrl.env.MarketEnv", lambda config: env)
+    sample, reset = env.action_space.sample, env.reset
+    draws, reset_seeds = [], []
+
+    def record_action():
+        action = sample()
+        draws.append(action)
+        return action
+
+    def record_reset(*, seed=None, options=None):
+        reset_seeds.append(seed)
+        return reset(seed=seed, options=options)
+
+    monkeypatch.setattr(env.action_space, "sample", record_action)
+    monkeypatch.setattr(env, "reset", record_reset)
+    model = train("dqn", env.config, steps=128, seed=seed)
+    params = model.metadata["hyperparameters"]
+    assert reset_seeds[0] == seed
+    assert all(s is None for s in reset_seeds[1:])
+    assert len(draws) >= params["learning_starts"] > 1
+    expected = np.random.default_rng([seed, 3]).integers(env.action_space.n, size=len(draws))
+    np.testing.assert_array_equal(draws, expected)
+    assert params["action_space_seed"] == seed + 3 * 2**32

@@ -128,6 +128,42 @@ undiscounted rewards and P&L, so a learner optimizing its discounted objective
 can lose on a reported metric. Check inventory just before settlement and
 the worst 5% of episodes alongside mean P&L.
 
+## Why DQN uses a separate action seed
+
+The market samples the hidden outcome with its first random number. During
+warm-up, DQN samples random actions. If both generators start from the same
+seed, the first outcome and second action can use the same random bits. In
+the sample below with identical seeds, second actions 0–2 occur only for YES
+and 4–6 only for NO. This accidental relationship involves
+training exploration. Greedy evaluation never samples random DQN actions.
+
+Reproduce the problem with just NumPy. Each output row is a **second action**,
+and its two columns count NO and YES outcomes across 2,000 seeds.
+
+```python
+import numpy as np
+
+for stream in (0, 3):
+    counts = np.zeros((7, 2), dtype=int)
+    for seed in range(800_000, 802_000):
+        outcome = int(np.random.default_rng(seed).random() < 0.5)
+        actions = np.random.default_rng(seed + stream * 2**32)
+        second = actions.integers(7, size=2)[1]
+        counts[second, outcome] += 1
+    print(stream, counts)
+```
+
+Stream 0 reuses the market seed. Stream 3 yields both outcomes for every
+action in this check. After Stable-Baselines3 creates DQN and before the first
+decision, we seed its action space with `seed + 3 * 2**32`. NumPy treats this
+as the two seed words `[seed, 3]`. The random baseline uses `[seed, 1]` and
+tabular exploration uses `[seed, 2]`. The first market seed stays the same
+across all learners.
+
+Check `model.metadata["hyperparameters"]["action_space_seed"]` for the DQN
+action seed. DQN checkpoints from before the correction lack this field.
+Keep them separate from corrected fits when comparing training results.
+
 ## Budgets, seeds and checkpoints
 
 - `train(algorithm, config, steps, seed)` starts from scratch. Choose a positive

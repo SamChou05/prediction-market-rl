@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 from pmrl.agents import Model
+from pmrl.agents.baselines import Random
 from pmrl.env import MarketEnv
 from pmrl.spec import FEATURES, Action, MarketConfig, Policy
 
@@ -31,6 +32,8 @@ def run_episode(
     env: MarketEnv, policy: Policy, seed: int, *, on_step: Callable[[dict], None] | None = None
 ) -> Episode:
     """Only the observation reaches the policy. Extra diagnostics go to the callback."""
+    if isinstance(policy, Random):
+        policy = policy.for_episode(seed)
     state, _ = env.reset(seed=seed)
     high = drawdown = penalty = total_reward = 0.0
     fills = exposure = 0

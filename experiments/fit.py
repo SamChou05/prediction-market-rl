@@ -4,6 +4,7 @@ import argparse
 import time
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
+from importlib.metadata import version
 from itertools import product
 from pathlib import Path
 
@@ -37,6 +38,10 @@ def fit(root, algorithm, steps, seed):
         seed,
     ) or MarketConfig(**m["config"]) != config:
         raise ValueError(f"Incompatible model at {dest}")
+    if algorithm == "dqn" and m["hyperparameters"].get("action_space_seed") != seed + 3 * 2**32:
+        raise ValueError(f"Pre-amendment DQN at {dest}. Use a fresh output directory.")
+    if any(version(name) != recorded for name, recorded in m["versions"].items()):
+        raise ValueError(f"Package versions have changed since {dest} was created")
     return f"{status} {dest.name} in {time.monotonic() - start:.1f}s"
 
 
@@ -44,11 +49,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--algorithms", nargs="+", choices=ALGORITHMS, default=ALGORITHMS)
     args = parser.parse_args()
+    if len(set(args.algorithms)) != len(args.algorithms):
+        parser.error("choose each algorithm at most once")
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         jobs = [
             pool.submit(fit, args.out, algorithm, steps, seed)
-            for steps, seed, algorithm in product(BUDGETS, SEEDS, ALGORITHMS)
+            for steps, seed, algorithm in product(BUDGETS, SEEDS, args.algorithms)
         ]
         for i, job in enumerate(jobs, start=1):
             result = job.result()

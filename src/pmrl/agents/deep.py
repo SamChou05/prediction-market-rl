@@ -111,5 +111,12 @@ def train_sb3(env: gym.Env, algorithm: str, steps: int, seed: int) -> tuple[DQN 
 
     with _training_context(torch):
         learner = cls("MlpPolicy", env, device="cpu", seed=seed, **parameters)
+        if algorithm == "dqn":
+            # SB3 seeds the simulator and action space identically. Both use PCG64,
+            # so the first outcome and random actions would share bits. Reserve
+            # [seed, 3] for DQN actions alongside random [seed, 1] and Q [seed, 2].
+            action_seed = seed + 3 * 2**32
+            learner.action_space.seed(action_seed)
+            parameters["action_space_seed"] = action_seed
         learner.learn(total_timesteps=steps)
     return learner, parameters

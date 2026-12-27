@@ -30,7 +30,14 @@ class Inventory:
 class Random:
     def __init__(self, seed: int):
         # A separate random stream avoids copying the simulator's first draws.
+        self.seed = seed
         self.rng = np.random.default_rng([seed, 1])
+
+    def for_episode(self, scenario: int):
+        """Reproduce one evaluation scenario without replaying all earlier scenarios."""
+        policy = Random(self.seed)
+        policy.rng = np.random.default_rng([self.seed, 1, scenario])
+        return policy
 
     def act(self, observation: Observation) -> int:
         return int(self.rng.integers(len(Action)))

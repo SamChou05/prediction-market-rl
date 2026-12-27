@@ -15,3 +15,5 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 08:50 | Started all 15 corrected DQN fits. | The old models are excluded from the main comparison. Tests cover direct trace reproduction and canceling orders across bad book samples. |
 | 08:51 | Added an offline GitHub Actions job and field sensitivity checks. | The first remote check passed. The local suite passed all 184 tests then present. |
 | 08:55 | Added a standalone interactive episode explorer to the demo. | Verified policy switches, keyboard navigation, settlement and layout at 320, 390 and 1280 pixels. Confirmed the built wheel includes the page. |
+| 08:56 | Fixed the historical evaluation design before computing policy results. | [Coverage and execution assumptions](../experiments/archive-protocol.md) include all 320 eligible markets and retain inventory across gaps. |
+| 08:57 | Started a one-session paper replay consistency check. | Q-table trained for 1,048,576 steps with seed 11. Compare every recorded decision and the summary with offline replay. |

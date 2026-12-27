@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Fees and inventory risk · Prediction market RL</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:light dark; --paper:#f2f5f2; --surface:white; --ink:#1a2d35; --soft:#435e68;
+  --border:#d5e0dc; --accent:#006f60; --shade:#dff2ec; --burn:#ae431f; --axis:#78908c }
+@media (prefers-color-scheme:dark) {
+  :root { --paper:#101a1b; --surface:#1a272b; --ink:#ecf4ef; --soft:#acbec4; --border:#364c50;
+    --accent:#80ddc4; --shade:#233e3a; --burn:#ffae8c; --axis:#90a9a4 }
+}
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+main { max-width:1090px; margin:auto; padding:0 24px 30px }
+header, .row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 15px; align-items:center }
+header { font-weight:700; padding:21px 0; border-bottom:1px solid var(--border); margin-bottom:25px }
+header span { color:var(--soft); font:12px ui-monospace,monospace; letter-spacing:.08em }
+h1,h2,p { margin:0 }
+h1 { letter-spacing:-.045em; font-size:clamp(27px,4vw,39px); line-height:1.2 }
+h2 { font-size:18px; letter-spacing:-.025em }
+p,.hint { color:var(--soft) }
+h1 + p { margin:7px 0 24px }
+.wrap { display:grid; grid-template-columns:minmax(232px, 30%) 1fr; gap:18px }
+section, aside { background:var(--surface); border:1px solid var(--border); border-radius:16px; min-width:0; padding:22px }
+aside { display:grid; align-content:start; gap:21px }
+label { font-weight:640; font-size:14px }
+select,input { width:100%; display:block; margin:7px 0; accent-color:var(--accent) }
+select { background:var(--surface); color:var(--ink); border:1px solid var(--axis); border-radius:7px; padding:9px 6px; font:inherit; min-height:44px }
+input { margin:0; height:34px }
+output { color:var(--accent); font-weight:670 }
+.hint, aside p { font-size:13px }
+#view { display:grid; gap:14px }
+#chart { display:grid; grid-template-columns:1fr; gap:17px }
+.policy { font-size:14px; font-weight:660 }
+.score { font:650 16px ui-monospace,monospace }
+.track { position:relative; height:14px; margin:6px 0; background:var(--paper) }
+.tick { position:absolute; width:1px; top:-2px; bottom:-2px; background:var(--axis) }
+.bar { position:absolute; height:100%; background:var(--accent) }
+.negative { background:var(--burn) }
+.breakdown { color:var(--soft); font-size:13px }
+#summary { padding:14px 17px; border-radius:10px; margin-top:6px; background:var(--shade); font-size:14px }
+details { padding:15px 0 0; margin-top:8px }
+summary { cursor:pointer; font-weight:650; color:var(--accent) }
+details p { margin-top:8px; max-width:85ch }
+footer { font-size:13px; color:var(--soft); margin:23px 0 }
+@media (max-width:740px) {
+  main { padding:0 12px 20px }
+  .wrap { grid-template-columns:minmax(0,1fr); gap:12px }
+  section, aside { padding:16px }
+  aside { gap:14px }
+  header { padding:14px 0; margin-bottom:18px }
+  h1 + p { margin-bottom:15px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>Prediction market RL <span>SIMULATOR &nbsp; / &nbsp; POLICY EVALUATION</span></header>
+<h1>When is it better to sit out?</h1>
+<p>Change what trading costs and how much you penalize inventory. All four policies keep their original decisions.</p>
+<div class="wrap">
+<aside aria-label="Assumptions">
+  <div>
+    <label for="market">Market conditions</label>
+    <select id="market">
+      <option value="default">Full test</option>
+      <option value="matched">Matched subset</option>
+      <option value="selection">More informed takers</option>
+      <option value="news">Faster news</option>
+      <option value="combined">Both market shocks</option>
+    </select>
+    <p id="conditions"></p>
+  </div>
+  <div>
+    <div class="row"><label for="fee">Fee per share</label><output id="cost" for="fee"></output></div>
+    <input type="range" id="fee" min="0" max="150" step="1" value="0">
+    <p>Paid in cash on every filled share. Each order is for one share.</p>
+  </div>
+  <div>
+    <div class="row"><label for="risk">Inventory penalty</label><output id="weight" for="risk"></output></div>
+    <input type="range" id="risk" min="0" max="50" step="1" value="10">
+    <p id="penalty"></p>
+  </div>
+  <p>Choosing a market restores its study fee and original penalty. The three stress cases use the same 2,500 seeds as the matched subset.</p>
+</aside>
+<section id="view" aria-labelledby="heading">
+  <div class="row"><h2 id="heading">Mean reward per episode</h2><span class="hint">Cents · 60 decisions</span></div>
+  <div id="chart"></div>
+  <div id="summary" aria-live="polite"></div>
+</section>
+</div>
+<details>
+<summary>Try the half-cent fee experiment</summary>
+<p>Choose the matched subset. Record the P&amp;L difference between innovation PPO and the inventory rule.
+Set the fee to 0.50¢. Which policy loses more profit? Multiply the difference in average filled shares by 0.50¢ to check your answer.</p>
+<p>Now set the inventory penalty to zero. Mean reward equals net P&amp;L. Restore the original penalty and try the combined shocks. A strategy can beat another active policy and still do worse than idle.</p>
+</details>
+<details>
+<summary>What do these numbers mean?</summary>
+<p>Each score averages held-out simulated episodes. Both PPO groups average twelve independent fits with matched training seeds. The innovation adjustment reduced payout noise during training. Every evaluation used binary settlement.</p>
+<p>Mean net P&amp;L equals mean gross profit minus the selected fee times mean filled shares. Mean reward subtracts the selected multiple of the original inventory penalty. All bars share a zero line and the same scale within each view. The scale adapts as you change the settings.</p>
+<p>These policies never observe fees, cash or penalties, so the new means are exact for the recorded paths up to rounding. We did not retrain the agents. Changing the fill process would require a new replay. Results describe the mean. They do not describe the worst losses.</p>
+</details>
+<footer>Offline exercise · Simulated contracts · Frozen policies from the 12-pair PPO replication</footer>
+</main>
+<script type="application/json" id="means">
+{
+  "default": {
+    "fee": 0.0,
+    "informed": 0.35,
+    "volatility": 0.1,
+    "scenarios": 10000,
+    "policies": {
+      "innovation": {
+        "gross": 0.2129729166666667,
+        "shares": 21.321708333333333,
+        "penalty": 0.051802591666666696
+      },
+      "inventory": {
+        "gross": 0.18894900000000003,
+        "shares": 28.6958,
+        "penalty": 0.04674090000000004
+      },
+      "binary": {
+        "gross": 0.18520175000000003,
+        "shares": 23.568933333333334,
+        "penalty": 0.23036401666666678
+      },
+      "idle": {
+        "gross": 0.0,
+        "shares": 0.0,
+        "penalty": 0.0
+      }
+    }
+  },
+  "matched": {
+    "fee": 0.0,
+    "informed": 0.35,
+    "volatility": 0.1,
+    "scenarios": 2500,
+    "policies": {
+      "innovation": {
+        "gross": 0.22445766666666672,
+        "shares": 21.387166666666666,
+        "penalty": 0.05108120000000003
+      },
+      "inventory": {
+        "gross": 0.187928,
+        "shares": 28.7132,
+        "penalty": 0.046468200000000036
+      },
+      "binary": {
+        "gross": 0.21196700000000004,
+        "shares": 23.6159,
+        "penalty": 0.22950443333333345
+      },
+      "idle": {
+        "gross": 0.0,
+        "shares": 0.0,
+        "penalty": 0.0
+      }
+    }
+  },
+  "selection": {
+    "fee": 0.0,
+    "informed": 0.8,
+    "volatility": 0.1,
+    "scenarios": 2500,
+    "policies": {
+      "innovation": {
+        "gross": 0.05006700000000002,
+        "shares": 20.917833333333334,
+        "penalty": 0.05174248333333337
+      },
+      "inventory": {
+        "gross": -0.05351599999999997,
+        "shares": 28.73,
+        "penalty": 0.04646960000000003
+      },
+      "binary": {
+        "gross": 0.004932666666666691,
+        "shares": 23.2255,
+        "penalty": 0.22770753333333343
+      },
+      "idle": {
+        "gross": 0.0,
+        "shares": 0.0,
+        "penalty": 0.0
+      }
+    }
+  },
+  "news": {
+    "fee": 0.0,
+    "informed": 0.35,
+    "volatility": 0.2,
+    "scenarios": 2500,
+    "policies": {
+      "innovation": {
+        "gross": 0.12409266666666667,
+        "shares": 21.375066666666665,
+        "penalty": 0.05141663333333336
+      },
+      "inventory": {
+        "gross": 0.05096400000000001,
+        "shares": 28.6908,
+        "penalty": 0.04659520000000003
+      },
+      "binary": {
+        "gross": 0.10308366666666668,
+        "shares": 23.5189,
+        "penalty": 0.2284922166666668
+      },
+      "idle": {
+        "gross": 0.0,
+        "shares": 0.0,
+        "penalty": 0.0
+      }
+    }
+  },
+  "combined": {
+    "fee": 0.005,
+    "informed": 0.8,
+    "volatility": 0.2,
+    "scenarios": 2500,
+    "policies": {
+      "innovation": {
+        "gross": -0.16419733333333333,
+        "shares": 20.857133333333334,
+        "penalty": 0.052930366666666694
+      },
+      "inventory": {
+        "gross": -0.3526040000000001,
+        "shares": 28.5912,
+        "penalty": 0.04716820000000003
+      },
+      "binary": {
+        "gross": -0.2362006666666667,
+        "shares": 23.091666666666665,
+        "penalty": 0.22590823333333349
+      },
+      "idle": {
+        "gross": 0.0,
+        "shares": 0.0,
+        "penalty": 0.0
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("means").textContent);
+const names = {innovation:"Innovation PPO", inventory:"Inventory rule", binary:"Binary PPO", idle:"Idle"};
+const cents = x => (x < -0.005 ? "−" : "") + Math.abs(x).toFixed(2) + "¢";
+const items = Object.keys(names).map(key => {
+  const block = document.createElement("div");
+  block.innerHTML = '<div class="row"><span class="policy"></span><strong class="score"></strong></div><div class="track" aria-hidden="true"><span class="bar"></span><span class="tick"></span></div><div class="breakdown"></div>';
+  block.querySelector(".policy").textContent = names[key];
+  byId("chart").appendChild(block);
+  return {key,block};
+});
+function update() {
+  const run = data[byId("market").value];
+  const fee = byId("fee").valueAsNumber / 100, risk = byId("risk").valueAsNumber / 10;
+  byId("cost").textContent = cents(fee);
+  byId("weight").textContent = risk.toFixed(1) + "×";
+  byId("fee").setAttribute("aria-valuetext", cents(fee) + " per share");
+  byId("risk").setAttribute("aria-valuetext",risk.toFixed(1)+" times the original penalty");
+  byId("penalty").textContent = (0.05*risk).toFixed(3) + "¢ × shares² at each step. This changes reward only.";
+  byId("conditions").textContent = run.scenarios.toLocaleString("en-US") + " markets · " + Math.round(run.informed * 100) +
+    "% informed flow · " + run.volatility.toFixed(2) + " signal volatility";
+  const values = items.map(({key,block}) => {
+    const base = run.policies[key];
+    const pnl = base.gross * 100 - fee * base.shares;
+    const cost = risk * base.penalty * 100;
+    return {block, key, pnl, cost, score:pnl - cost, shares:base.shares};
+  });
+  const lo = Math.min(-1,...values.map(v => v.score)), hi = Math.max(1,...values.map(v => v.score));
+  const pct = x => 100 * x / (hi-lo) + "%";
+  for (const {block,key,pnl,cost,score,shares} of values) {
+    block.querySelector(".score").textContent = cents(score);
+    block.querySelector(".breakdown").textContent = key === "idle" ? "No orders, fees or exposure" :
+      shares.toFixed(2) + " shares filled · " + cents(pnl) + " net P&L · " + cents(cost) + " penalty";
+    block.querySelector(".tick").style.left = pct(-lo);
+    const bar = block.querySelector(".bar");
+    bar.style.left = pct(Math.min(score,0)-lo);
+    bar.style.width = pct(Math.abs(score));
+    bar.classList.toggle("negative",score < 0);
+  }
+  const [first,second] = values.slice().sort((a,b) => b.score-a.score);
+  const gap = first.score-second.score;
+  byId("summary").textContent = gap < 0.005 ?
+    "The leading policies are within 0.005¢ of each other on mean reward." :
+    names[first.key] + " leads " + names[second.key] + " by " + cents(gap) + " on mean reward. " +
+    (first.key === "idle" ? "Every active policy has a negative score." :
+      "At this penalty, its mean reward reaches zero at a fee of about " +
+       cents(fee + first.score/first.shares) + " per share.");
+}
+function choose() {
+  byId("fee").value = Math.round(data[byId("market").value].fee * 10000);
+  byId("risk").value = 10;
+  update();
+}
+byId("market").addEventListener("change",choose);
+for (const id of ["fee","risk"]) byId(id).addEventListener("input",update);
+choose();
+</script>
+</body>
+</html>

@@ -73,6 +73,10 @@ three stress conditions together, staying idle did best.
 [Compare two PPO models at the same decision](examples/policies/README.md#why-did-the-lead-reverse-on-the-final-step)
 to see how a 5¢ lead turned into an 87¢ deficit at settlement.
 
+Open [the fee and inventory lab](results/risk-lab.html) locally in your browser.
+Move the fee slider until sitting out wins on mean reward. The page uses
+the saved study results and works without installing Python.
+
 ## Scope
 
 Simulation and paper trading only. Public market data requires no trading

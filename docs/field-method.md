@@ -142,3 +142,23 @@ the same in-memory sequence once captured. For exact replication, work from
 a closed tape or retain the prefix identified by row count and digest.
 Empty, mixed-token, malformed and out-of-order tapes fail with a nonzero
 exit code. No rows are silently reordered or used to train the policy.
+
+## Measure coverage before simulating a policy
+
+Use the same recorded file to count the pairs that could supply execution
+evidence. For a five-second recording, run this command.
+
+```bash
+.venv/bin/python experiments/field_coverage.py runs/field/hearts.jsonl | .venv/bin/python -m json.tool
+```
+
+Compare price changes across gaps and consecutive observations. A gap can
+span extra time or occur during rapid market activity. Either can affect
+the number of missed price changes. The tape cannot reveal rejected polls
+after the last valid row. Keep the collector log for the termination reason.
+
+The script counts strict price crosses before applying quote choice, visible
+size or inventory limits. It then filters for fresh observations on both ends,
+an unchanged tick and the source time of the following book. If the number of
+timely pairs changes but the number of qualifying price moves stays constant,
+similar fills across latencies give little evidence about faster execution.

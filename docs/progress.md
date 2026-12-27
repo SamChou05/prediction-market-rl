@@ -46,3 +46,5 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 13:05 | Completed the fourth prospective capture. | 1,961 trades and 295 two-sided frames. All four outcomes independently confirmed by 13:15 UTC. |
 | 13:13 | The Hearts recorder stopped at its consecutive error limit. | 3,089 valid rows from 3,122 attempts. The 8-second gap guard identified all 27 internal interruptions. The incomplete tape ends before settlement. |
 | 13:18 | Independently reproduced the replication metrics. | All 160 manifest entries, 168 policy summaries and 72 bootstrap intervals matched. All 65,000 paired fee rows reconciled to half a cent per fill. |
+| 13:20 | Added a policy-independent check for missing data. | Of 27 interrupted pairs in the Hearts tape, 15 changed price, compared with 165 of 3,061 continuous pairs. A crossing observed across a gap never generates a paper fill. |
+| 13:21 | Released the [interactive fee exercise](../results/risk-lab.html). | Verified every displayed policy mean against the six recorded conditions. Tested control extremes and layout from 320 to 1170 pixels, including dark mode. All 384 offline tests passed. |

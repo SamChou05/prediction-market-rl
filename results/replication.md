@@ -82,6 +82,9 @@ earn, so the policies can produce different actions.
 | Signal volatility 0.20 | 0.0727 | 0.0044 | −0.1254 | 0 |
 | All three changes | −0.3214 | −0.5427 | −0.5776 | 0 |
 
+Open [the offline fee lab](risk-lab.html) locally to change the fee and inventory
+penalty independently. Select **Matched subset** for this comparison.
+
 **Check the fee row.** Innovation PPO averaged 21.3872 fills on this subset.
 Each fill was one share. Multiplying by 0.005 gives a cost of 10.69¢,
 which explains the decline from 17.34¢ to 6.64¢ within rounding. The

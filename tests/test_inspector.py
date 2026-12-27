@@ -106,3 +106,61 @@ def test_seed_checks_match_evaluation():
     for bad_seed in (-1, 2**32):
         with pytest.raises(ValueError, match="seed"):
             build_episode(config, bad_seed)
+
+
+def test_named_fits_reproduce_single_model_traces_and_keep_their_training_rewards():
+    config = MarketConfig(steps=10)
+    first = Model(
+        {"algorithm": "ppo", "seed": 11, "actual_steps": 256},
+        {k: np.zeros(shape, np.float32) for k, shape in SHAPES.items()},
+    )
+    second = Model(
+        {**first.metadata, "reward_mode": "innovation", "seed": 19},
+        {k: v.copy() for k, v in first.weights.items()},
+    )
+    second.weights["b3"][Action.JOIN] = 1
+    models = {"09-baseline": first, "2": second}
+    data = build_episode(config, 42, models=models)
+    assert data["policy_order"] == ["idle", "fixed", "inventory", "09-baseline", "2"]
+    for name, model in models.items():
+        trace = data["policies"][name].copy()
+        info = trace.pop("training")
+        assert info == {
+            "algorithm": "ppo",
+            "reward_mode": model.metadata.get("reward_mode", "binary"),
+            "seed": model.metadata["seed"],
+            "steps": 256,
+        }
+        single = build_episode(config, 42, model=model)
+        assert "policy_order" not in single
+        assert trace == single["policies"]["ppo"]
+        assert trace["summary"]["outcome"] == data["outcome"]
+    assert data["policies"]["2"]["steps"][0]["action"] == "join"
+    assert data["policies"]["09-baseline"]["steps"][0]["action"] == "idle"
+    with pytest.raises(ValueError, match="either model or models"):
+        build_episode(config, 42, first, models=models)
+    for seed in (11, 19):
+        with pytest.raises(ValueError, match="training seed"):
+            build_episode(config, seed, models=models)
+
+
+def test_model_labels_cannot_override_rules_or_embed_markup(tmp_path):
+    from pmrl.page import export_episode
+
+    config = MarketConfig(steps=1)
+    model = Model(
+        {"algorithm": "dqn", "seed": 11},
+        {k: np.zeros(shape, np.float32) for k, shape in SHAPES.items()},
+    )
+    page = tmp_path / "policies.html"
+    for bad in ("", "IDLE", "random", "constructor", "__proto__", "</script>", 'name"onclick='):
+        with pytest.raises(ValueError):
+            export_episode(page, config, 15, models={"ordinary": model, bad: model})
+        assert not page.exists()
+    # Even a Python caller that bypasses the checkpoint loader cannot close the data script.
+    model.metadata["reward_mode"] = "</script><script>bad()</script>"
+    export_episode(page, config, 15, models={"first": model, "second": model})
+    raw = page.read_text()
+    assert raw.count("</script>") == 2
+    assert "<script>bad()" not in raw
+    assert json.loads(raw.split('id="episode">', 1)[1].split("</script>", 1)[0])

@@ -118,6 +118,7 @@
       }
       .picks {
         gap: 3px;
+        max-width: 100%;
         background: #e5ebe8;
         border-radius: 10px;
         padding: 4px;
@@ -137,6 +138,7 @@
         background: #d8e2df;
       }
       button:focus-visible,
+      select:focus-visible,
       input:focus-visible {
         outline: 3px solid var(--focus);
         outline-offset: 2px;
@@ -189,6 +191,39 @@
       }
       .legend {
         gap: 14px;
+        max-width: 100%;
+      }
+      .picks button,
+      .tag,
+      .legend span,
+      #paired {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      #compare:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        max-width: 100%;
+      }
+      #compare span {
+        flex: none;
+      }
+      #reference {
+        color: var(--ink);
+        background: var(--paper);
+        font: inherit;
+        min-width: 0;
+        max-width: 16rem;
+        text-overflow: ellipsis;
+        border: 1px solid #b8cac6;
+        border-radius: 6px;
+        padding: 5px;
+      }
+      #paired,
+      #training {
+        margin-top: 6px;
       }
       .buy {
         color: var(--teal);
@@ -384,7 +419,16 @@
         .picks {
           width: 100%;
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
+          grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+        }
+        .picks.multiple {
+          display: flex;
+        }
+        .picks.multiple button {
+          flex: 1 1 45%;
+        }
+        .picks.multiple button:nth-child(-n+3) {
+          flex-basis: 30%;
         }
         .picks button {
           padding: 9px 4px;
@@ -484,8 +528,16 @@
             <h2>Net P&amp;L</h2>
             <div class="legend">
               <span class="buy" id="selected"></span><span id="other"></span>
+              <label id="compare" hidden>
+                <span>┄ Compare with</span>
+                <select
+                  id="reference"
+                  aria-label="Compare net P&amp;L with"
+                ></select>
+              </label>
             </div>
           </div>
+          <p class="note" id="paired" hidden></p>
           <svg
             id="equity"
             class="plot"
@@ -519,6 +571,7 @@
           </div>
           <div class="action" id="action"></div>
           <p class="note" id="policyInfo"></p>
+          <p class="note" id="training" hidden></p>
           <div class="fill">
             <dl class="list">
               <div>
@@ -568,7 +621,9 @@
       "use strict";
       const el = (id) => document.getElementById(id);
       const data = JSON.parse(el("episode").textContent);
-      const keys = Object.keys(data.policies);
+      const keys = data.policy_order ?? Object.keys(data.policies);
+      const learned = keys.filter((k) => data.policies[k].training);
+      const multiple = learned.length > 1;
       const n = data.config.steps;
       const policyName = {
         idle: "Idle",
@@ -578,6 +633,7 @@
         dqn: "DQN",
         ppo: "PPO",
       };
+      const label = (k) => (data.policies[k].training ? k : policyName[k]);
       const actionName = {
         idle: "Stay out",
         join: "Join both sides",
@@ -601,6 +657,7 @@
         "$" +
         Math.abs(x).toFixed(places);
       let name = keys.at(-1);
+      let reference = multiple ? learned[0] : "fixed";
       let index = Math.floor(0.57 * (n - 1));
       const initial = data.policies[name].steps.findIndex(
         (d, i) => i >= index && d.fills,
@@ -609,15 +666,24 @@
       const text = (id, value) => (el(id).textContent = value);
       text("seed", "SIMULATION   /   SEED " + data.seed);
       el("step").max = n;
+      el("policies").classList.toggle("multiple", multiple);
+      el("compare").hidden = el("paired").hidden = !multiple;
+      el("other").hidden = multiple;
       keys.forEach((k) => {
         const btn = document.createElement("button");
-        btn.textContent = policyName[k];
+        btn.textContent = label(k);
         btn.id = "pick-" + k;
         btn.addEventListener("click", () => {
+          if (multiple && reference === k) reference = name;
           name = k;
           update();
         });
         el("policies").appendChild(btn);
+        if (multiple) el("reference").add(new Option(label(k), k));
+      });
+      el("reference").addEventListener("change", (e) => {
+        reference = e.target.value;
+        refreshCharts();
       });
       function plot(id, steps, reference) {
         const svg = el(id),
@@ -793,12 +859,32 @@
           );
       }
       function refreshCharts() {
-        const versus = name === "fixed" ? "inventory" : "fixed";
-        text("selected", "━ " + policyName[name]);
-        text("other", "┄ " + policyName[versus]);
+        const versus = multiple
+          ? reference
+          : name === "fixed"
+            ? "inventory"
+            : "fixed";
+        text("selected", "━ " + label(name));
         const series = data.policies[name].steps;
+        const comparison = data.policies[versus].steps;
+        if (multiple) {
+          const peer = comparison[index];
+          text(
+            "paired",
+            label(versus) +
+              " chose “" +
+              actionName[peer.action] +
+              "” at decision " +
+              (index + 1) +
+              ". P&L difference " +
+              dollars(series[index].equity - peer.equity) +
+              ".",
+          );
+        } else {
+          text("other", "┄ " + label(versus));
+        }
         for (const id of ["price", "equity", "holdings"])
-          plot(id, series, data.policies[versus].steps);
+          plot(id, series, comparison);
       }
       function update() {
         const policy = data.policies[name],
@@ -807,7 +893,27 @@
           last = index === n - 1;
         for (const key of keys)
           el("pick-" + key).setAttribute("aria-pressed", key === name);
-        text("agent", policyName[name]);
+        if (multiple) {
+          for (const option of el("reference").options)
+            option.disabled = option.value === name;
+          el("reference").value = reference;
+        }
+        text("agent", label(name));
+        const training = policy.training;
+        el("training").hidden = !training;
+        if (training) {
+          text(
+            "training",
+            policyName[training.algorithm] +
+              " · " +
+              training.reward_mode +
+              " training reward · seed " +
+              training.seed +
+              (training.steps
+                ? " · " + training.steps.toLocaleString("en-US") + " steps"
+                : ""),
+          );
+        }
         text("stepTitle", "Decision " + (index + 1));
         text("pnl", dollars(r.equity));
         text("score", dollars(r.cumulative_reward, 4));
@@ -919,7 +1025,13 @@
       el("previous").onclick = () => move(index - 1);
       el("next").onclick = () => move(index + 1);
       document.addEventListener("keydown", (e) => {
-        if (e.target === el("step") || e.altKey || e.metaKey || e.ctrlKey)
+        if (
+          e.target === el("step") ||
+          e.target === el("reference") ||
+          e.altKey ||
+          e.metaKey ||
+          e.ctrlKey
+        )
           return;
         if (e.key === "ArrowRight") move(index + 1);
         if (e.key === "ArrowLeft") move(index - 1);

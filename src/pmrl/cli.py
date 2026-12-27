@@ -63,7 +63,9 @@ def _parser() -> argparse.ArgumentParser:
 
     inspect = sub.add_parser("inspect", help="export a self-contained episode explorer")
     inspect.add_argument("--seed", type=int, default=1000000, help="scenario seed")
-    inspect.add_argument("--model", type=Path, help="add one learned policy to the three rules")
+    inspect.add_argument(
+        "--model", type=Path, action="append", default=[], help="repeat to compare learned policies"
+    )
     inspect.add_argument("--out", type=Path, required=True, help="new standalone HTML file")
     trace = sub.add_parser("trace", help="print a simulated episode, one JSON line per decision")
     search = sub.add_parser("discover", help="list public Polymarket YES token IDs")
@@ -110,6 +112,13 @@ def _config(path: Path | None, models=()) -> MarketConfig:
         raise ValueError(f"invalid config: {exc}") from exc
 
 
+def _named_models(paths: list[Path]) -> dict[str, agents.Model]:
+    names = [path.stem for path in paths]
+    if set(names).intersection(RULES) or len(set(names)) != len(names):
+        raise ValueError("give each model a distinct filename different from a rule name")
+    return {path.stem: agents.load(path) for path in paths}
+
+
 def _compare(args):
     output = args.out
     if output and output.exists():
@@ -118,9 +127,7 @@ def _compare(args):
         config = _config(args.config)
         fitted = {"q": agents.train("q", config, args.steps, args.seed)}
     else:
-        fitted = {path.stem: agents.load(path) for path in args.model}
-        if set(fitted).intersection(RULES) or len(fitted) != len(args.model):
-            raise ValueError("give each model a distinct filename different from a rule name")
+        fitted = _named_models(args.model)
         config = _config(args.config, fitted.values())
     policies = {name: agents.baseline(name, 314) for name in RULES}
     policies.update(fitted)
@@ -189,9 +196,14 @@ def _run(args):
     if args.command == "inspect":
         from pmrl.page import export_episode
 
-        model = agents.load(args.model) if args.model else None
-        config = _config(args.config, [model] if model else [])
-        export_episode(args.out, config, args.seed, model)
+        if len(args.model) > 1:
+            models = _named_models(args.model)
+            config = _config(args.config, models.values())
+            export_episode(args.out, config, args.seed, models=models)
+        else:
+            model = agents.load(args.model[0]) if args.model else None
+            config = _config(args.config, [model] if model else [])
+            export_episode(args.out, config, args.seed, model)
         print(f"Saved {args.out}")
         return
     if args.command != "record":

@@ -24,6 +24,20 @@ previously posted order, aligned with the post-fill midpoint. The final
 P&L includes resolution. For another episode, use `pmrl inspect` with a
 new seed. Omit the model to explore just the rules.
 
+Repeat `--model` to inspect several saved policies on one shared path.
+You can compare two fits of the same algorithm, including fits trained
+with different rewards. The explorer opens on the last supplied model
+with the first as its dashed reference. Use **Compare with** to change
+that reference. The P&L difference subtracts the dashed policy's equity
+from the selected policy's equity at the current decision. Training reward
+appears with each model's decision details. All traces use binary settlement.
+
+With multiple models, each button uses its filename without the extension.
+Choose distinct names, ignoring case. Start with a letter or digit and use
+ASCII letters, digits, dots, underscores or hyphens. Avoid rule names and
+the reserved names `constructor` and `prototype`. Use `--config` to select a
+shared environment if their training settings differ.
+
 The demo trains a small Q-table, then runs it and four rules on the same
 simulated markets. Check `summary.json` for assumptions and `episodes.csv`
 for each policy, scenario, action count and outcome. Larger P&L and reward are

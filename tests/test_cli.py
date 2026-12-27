@@ -113,3 +113,58 @@ def test_trial_reward_never_changes_evaluation(tmp_path, mode, capsys):
     steps = [json.loads(s) for s in capsys.readouterr().out.splitlines()]
     assert sum(s["reward"] + s["penalty"] for s in steps) == pytest.approx(steps[-1]["equity"])
     assert steps[-1]["outcome"] in (0, 1)
+
+
+def test_inspect_compares_two_ppo_checkpoints_without_training(tmp_path):
+    policies = EXAMPLE.parents[2] / "examples/policies"
+    first = policies / "ppo.json"
+    second = policies / "ppo-innovation.json"
+    page = tmp_path / "compare.html"
+    args = ["inspect", "--seed", "73", "--model", str(first), "--model", str(second)]
+    main([*args, "--out", str(page)])
+    raw = page.read_text()
+    data = json.loads(raw.split('id="episode">', 1)[1].split("</script>", 1)[0])
+    assert data["seed"] == 73
+    assert data["policy_order"] == ["idle", "fixed", "inventory", "ppo", "ppo-innovation"]
+    assert data["policies"]["ppo"]["training"]["reward_mode"] == "binary"
+    assert data["policies"]["ppo-innovation"]["training"]["reward_mode"] == "innovation"
+    assert all(row["summary"]["outcome"] == data["outcome"] for row in data["policies"].values())
+    assert "https://" not in raw and "__PMRL_DATA__" not in raw
+    with pytest.raises(SystemExit, match="2"):
+        main([*args, "--out", str(page)])
+    assert page.read_text() == raw
+
+    single = tmp_path / "single.html"
+    main(["inspect", "--model", str(second), "--out", str(single)])
+    embedded = single.read_text().split('id="episode">', 1)[1].split("</script>", 1)[0]
+    assert list(json.loads(embedded)["policies"]) == ["idle", "fixed", "inventory", "ppo"]
+
+
+@pytest.mark.parametrize("stem", ["ppo", "PPO", "fixed", "random", "bad<tag>"])
+def test_inspect_refuses_conflicting_or_unsafe_filename_stems(tmp_path, stem):
+    source = EXAMPLE.parents[2] / "examples/policies/ppo.json"
+    other = tmp_path / f"{stem}.json"
+    other.write_bytes(source.read_bytes())
+    page = tmp_path / "compare.html"
+    with pytest.raises(SystemExit, match="2"):
+        main(["inspect", "--model", str(source), "--model", str(other), "--out", str(page)])
+    assert not page.exists()
+
+
+def test_inspect_models_need_a_common_environment(tmp_path, capsys):
+    source = EXAMPLE.parents[2] / "examples/policies/q.json"
+    other = tmp_path / "short.json"
+    raw = json.loads(source.read_text())
+    raw["metadata"]["config"]["steps"] = 7
+    other.write_text(json.dumps(raw))
+    output = tmp_path / "comparison.html"
+    args = ["inspect", "--model", str(source), "--model", str(other), "--out", str(output)]
+    with pytest.raises(SystemExit, match="2"):
+        main(args)
+    assert "choose a common --config" in capsys.readouterr().err
+    assert not output.exists()
+    config = tmp_path / "shared.json"
+    config.write_text('{"steps": 5}')
+    main([*args, "--config", str(config)])
+    data = json.loads(output.read_text().split('id="episode">', 1)[1].split("</script>", 1)[0])
+    assert all(len(p["steps"]) == 5 for p in data["policies"].values())

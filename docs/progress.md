@@ -38,3 +38,5 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 11:05 | Logged the second capture as sparse. | 1,068 public prints and 217 two-sided observations. Below the registered minimum of 240. |
 | 11:09 | Registered and started the [PPO replication](../experiments/replication-protocol.md). | Twelve new seed pairs, matched binary and innovation training. The primary comparison uses 10,000 fresh scenarios against inventory. |
 | 11:11 | Independently audited reward scores and added a matched PPO example. | All 156 fingerprints verified. Settlement, pairing, tail losses and bootstrap comparisons reproduced from local data. |
+| 11:12 | Added crossed bootstrap comparisons for the replication. | Synthetic tests match a direct resampling calculation across both markets and training seeds. [Worked example](replication.md). |
+| 11:13 | Extended the episode explorer to compare multiple saved models on one path. | 378 tests passed. Verified both PPO policies at widths 320, 390, 720 and 1280. [Last-step exercise](../examples/policies/README.md#why-did-the-lead-reverse-on-the-final-step) reconciles a 92¢ reversal from binary settlement. |

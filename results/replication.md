@@ -95,6 +95,42 @@ outperformed inventory by 22.13¢ in reward. Its mean net P&L was still
 **−26.85¢**. Comparing only active policies would hide the value of
 declining to trade.
 
+## Did the simulator advantage transfer to historical books?
+
+**All 24 PPO fits had negative mean settled P&L under the historical
+execution rule.** This is an exploratory reuse of the
+[original archive](README.md#historical-order-books). We had already seen
+its adverse results. The policies were frozen and the same 320 eligible
+markets were retained, including zero-fill events. We averaged equally over
+markets and fits. Each order was for one share.
+
+| Policy | At last midpoint | At payout | Fills | Absolute shares at payout | Payout, 193 longer tapes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Inventory rule | −0.6365 | −0.6666 | 14.26 | 1.08 | −0.9472 |
+| Binary PPO | −0.5857 | −0.6187 | 13.20 | 1.73 | −0.8934 |
+| Innovation PPO | −0.5909 | −0.6235 | 13.12 | 1.29 | −0.9152 |
+| Idle | 0 | 0 | 0 | 0 | 0 |
+
+Innovation PPO lost less than ordinary PPO in seven of twelve matched fit
+pairs but slightly more on average. Its advantage over the inventory rule
+coincided with fewer fills. The longer tapes retained at least 150 usable
+seconds. These P&Ls omit the inventory penalty because the observations
+contain gaps of different lengths.
+
+The strict rule credits a buy only when a subsequent ask falls **below**
+the prior bid and has sufficient size. This selects adverse price moves.
+Profitable round trips at unchanged prices can be missed entirely. The
+reported losses reflect that assumption as well as the learned behavior.
+The data reveal neither actual passive fills nor an achievable return.
+
+[Historical metrics by fit and asset](metrics/transfer.json) use data
+adapted locally from [PolyOrderbooks v1.0.1](https://doi.org/10.5281/zenodo.22084977)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+After [preparing the archive](../docs/archive.md) and running the
+[replication](../docs/replication.md), run
+`.venv/bin/python experiments/transfer.py` offline. It verifies the archive
+fingerprint, all 24 synthetic checkpoints and the original control scores.
+
 ## What we can conclude
 
 The improvement replicated under the specified price, fill and penalty laws.

@@ -281,3 +281,21 @@ def test_optional_converter_round_trip_on_invented_parquet(scorer, tmp_path, mon
     with pytest.raises(FileExistsError):
         scorer.run(tmp_path, tmp_path, tmp_path / "corrupt")
     assert not (tmp_path / "corrupt").exists()
+
+
+def test_transfer_reuses_controls_once_and_keeps_reward_modes_separate(scorer, tiny, tmp_path):
+    transfer = import_module("experiments.transfer")
+    models = {
+        f"{mode}-{s}": Recorder(action=action, algorithm="ppo", seed=s)
+        for mode, action in (("binary", Action.JOIN), ("innovation", Action.IDLE))
+        for s in transfer.replicate_fit.SEEDS
+    }
+    results, rows = transfer.compare(tmp_path, tiny, models)
+    assert len(rows) == 2 * (24 + len(scorer._RULES))
+    assert len({(r["market_slug"], r["policy"]) for r in rows}) == len(rows)
+    for treatment, expected in (("binary", 0.26), ("innovation", 0.0)):
+        report = results[treatment]
+        assert len(report["fits"]) == 12
+        assert all(v["settled_pnl"] == pytest.approx(expected) for v in report["fits"].values())
+        assert report["all"]["policies"]["ppo"]["mean_settled_pnl"] == pytest.approx(expected)
+        assert report["retained_150"]["policies"]["ppo"]["mean_settled_pnl"] == 0

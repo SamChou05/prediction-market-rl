@@ -68,7 +68,9 @@ Reducing payout noise during training [helped all three learners](results/reward
 In a [fresh test on 10,000 simulated markets](results/replication.md), the
 adjusted PPO policy beat the inventory rule by 1.9¢ per episode on average
 reward. Its losses in the worst 5% were almost twice as large. Under all
-three stress conditions together, staying idle did best.
+three stress conditions together, staying idle did best. [All 24 PPO fits
+lost money on average in the historical replay](results/replication.md#did-the-simulator-advantage-transfer-to-historical-books)
+under its assumed fill rule.
 
 [Compare two PPO models at the same decision](examples/policies/README.md#why-did-the-lead-reverse-on-the-final-step)
 to see how a 5¢ lead turned into an 87¢ deficit at settlement.

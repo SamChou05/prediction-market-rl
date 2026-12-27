@@ -141,3 +141,22 @@ run the following to score the eligible markets and write the per-market audit.
 The [historical protocol](../experiments/archive-protocol.md) explains how to
 count markets, model exposure through gaps, and interpret the timing assumption.
 For one recording, use the [field analysis script](field-method.md).
+
+## Build an offline copy
+
+From a Git clone, run the following command. The Markdown renderer is an
+optional build tool. The lab itself needs no web server.
+
+```bash
+uv run --locked --with 'Markdown==3.8.2' python experiments/handbook.py --out runs/handbook
+```
+
+Open `runs/handbook/START.html` or unpack `runs/handbook.zip` and open
+`START.html` inside the project folder. The three exercises run in a local
+browser, with no installation needed by the reader. The notes link to the
+source, synthetic sample, saved models and study reports.
+
+The builder uses Git's tracked file list and reads the working copy,
+including any local edits to tracked files. It trains a small Q-table for
+the demo. It skips local runs, exchange recordings, virtual environments
+and GitHub workflows. Use a fresh output name for each edition.

@@ -82,6 +82,9 @@ Open [the fee and inventory lab](results/risk-lab.html) locally in your browser.
 Move the fee slider until sitting out wins on mean reward. The page uses
 the saved study results and works without installing Python.
 
+For a portable copy, [build the offline handbook](docs/commands.md#build-an-offline-copy)
+with the lessons, all three interactive exercises and the source code.
+
 ## Scope
 
 Simulation and paper trading only. Public market data requires no trading

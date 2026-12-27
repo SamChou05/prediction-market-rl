@@ -1,0 +1,1053 @@
+{
+  "reference": "inventory",
+  "policies": {
+    "idle": {
+      "mean_pnl": 0.0,
+      "pnl_sd": 0.0,
+      "worst_5pct_mean_pnl": 0.0,
+      "loss_rate": 0.0,
+      "mean_reward": 0.0,
+      "mean_penalty": 0.0,
+      "mean_fees": 0.0,
+      "mean_fills": 0.0,
+      "mean_max_drawdown": 0.0,
+      "mean_abs_inventory": 0.0,
+      "mean_abs_final_inventory": 0.0,
+      "mean_settlement_change": 0.0,
+      "action_fraction": {
+        "idle": 1.0,
+        "join": 0.0,
+        "wide": 0.0,
+        "bid": 0.0,
+        "ask": 0.0,
+        "lean_buy": 0.0,
+        "lean_sell": 0.0
+      },
+      "delta_pnl": {
+        "mean": 0.03819499999999998,
+        "ci95": [
+          0.01946437499999996,
+          0.05632012499999998
+        ]
+      },
+      "delta_reward": {
+        "mean": 0.08649124999999998,
+        "ci95": [
+          0.06744896874999996,
+          0.10506283124999997
+        ]
+      },
+      "episode_rows": 2000,
+      "scenarios": 2000
+    },
+    "random": {
+      "mean_pnl": 0.03353000000000003,
+      "pnl_sd": 1.5025428967847605,
+      "worst_5pct_mean_pnl": -2.46,
+      "loss_rate": 0.516,
+      "mean_reward": -0.17214724999999995,
+      "mean_penalty": 0.20567725000000012,
+      "mean_fees": 0.0,
+      "mean_fills": 19.7455,
+      "mean_max_drawdown": 0.9448799999999999,
+      "mean_abs_inventory": 2.1016916666666665,
+      "mean_abs_final_inventory": 2.7065,
+      "mean_settlement_change": 0.04629,
+      "action_fraction": {
+        "idle": 0.14350833333333332,
+        "join": 0.14276666666666665,
+        "wide": 0.14489166666666667,
+        "bid": 0.1415,
+        "ask": 0.1428,
+        "lean_buy": 0.14268333333333333,
+        "lean_sell": 0.14185
+      },
+      "delta_pnl": {
+        "mean": 0.07172499999999998,
+        "ci95": [
+          0.007092249999999996,
+          0.13968662499999995
+        ]
+      },
+      "delta_reward": {
+        "mean": -0.08565599999999998,
+        "ci95": [
+          -0.15080993750000002,
+          -0.01691456249999999
+        ]
+      },
+      "episode_rows": 2000,
+      "scenarios": 2000
+    },
+    "fixed": {
+      "mean_pnl": -0.06509499999999997,
+      "pnl_sd": 1.5434863348951307,
+      "worst_5pct_mean_pnl": -2.6064999999999996,
+      "loss_rate": 0.5395,
+      "mean_reward": -0.32147449999999994,
+      "mean_penalty": 0.2563795000000001,
+      "mean_fees": 0.0,
+      "mean_fills": 36.223,
+      "mean_max_drawdown": 1.060505,
+      "mean_abs_inventory": 2.4404333333333335,
+      "mean_abs_final_inventory": 2.796,
+      "mean_settlement_change": 0.039990000000000005,
+      "action_fraction": {
+        "idle": 0.0,
+        "join": 1.0,
+        "wide": 0.0,
+        "bid": 0.0,
+        "ask": 0.0,
+        "lean_buy": 0.0,
+        "lean_sell": 0.0
+      },
+      "delta_pnl": {
+        "mean": -0.026900000000000007,
+        "ci95": [
+          -0.08754237499999999,
+          0.03285225
+        ]
+      },
+      "delta_reward": {
+        "mean": -0.2349832499999999,
+        "ci95": [
+          -0.2948129374999999,
+          -0.17466944375000001
+        ]
+      },
+      "episode_rows": 2000,
+      "scenarios": 2000
+    },
+    "inventory": {
+      "mean_pnl": -0.03819499999999998,
+      "pnl_sd": 0.43740250622421634,
+      "worst_5pct_mean_pnl": -0.9177000000000001,
+      "loss_rate": 0.54,
+      "mean_reward": -0.08649124999999998,
+      "mean_penalty": 0.04829625000000003,
+      "mean_fees": 0.0,
+      "mean_fills": 28.7695,
+      "mean_max_drawdown": 0.36553499999999994,
+      "mean_abs_inventory": 0.9898250000000001,
+      "mean_abs_final_inventory": 0.6675,
+      "mean_settlement_change": 0.006385,
+      "action_fraction": {
+        "idle": 0.0,
+        "join": 0.2769666666666667,
+        "wide": 0.0,
+        "bid": 0.094375,
+        "ask": 0.09585833333333334,
+        "lean_buy": 0.2715916666666667,
+        "lean_sell": 0.2612083333333333
+      },
+      "delta_pnl": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "delta_reward": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "episode_rows": 2000,
+      "scenarios": 2000
+    },
+    "q-1048576": {
+      "mean_pnl": 0.022064000000000018,
+      "pnl_sd": 1.2989354961838269,
+      "worst_5pct_mean_pnl": -2.4378599999999997,
+      "loss_rate": 0.4953,
+      "mean_reward": -0.11408609999999998,
+      "mean_penalty": 0.13615010000000008,
+      "mean_fees": 0.0,
+      "mean_fills": 19.7775,
+      "mean_max_drawdown": 0.765446,
+      "mean_abs_inventory": 1.609036666666667,
+      "mean_abs_final_inventory": 2.1841,
+      "mean_settlement_change": 0.022894,
+      "action_fraction": {
+        "idle": 0.13383333333333333,
+        "join": 0.09343333333333333,
+        "wide": 0.1708,
+        "bid": 0.12767,
+        "ask": 0.15014,
+        "lean_buy": 0.14574166666666666,
+        "lean_sell": 0.17838166666666666
+      },
+      "fits": {
+        "11": {
+          "episodes": 2000,
+          "mean_pnl": 0.04156500000000001,
+          "pnl_sd": 1.0468924456081128,
+          "worst_5pct_mean_pnl": -2.247,
+          "loss_rate": 0.483,
+          "mean_reward": -0.06213625,
+          "mean_penalty": 0.10370125000000006,
+          "mean_fees": 0.0,
+          "mean_fills": 18.3855,
+          "mean_max_drawdown": 0.5879399999999999,
+          "mean_abs_inventory": 1.3811916666666666,
+          "mean_abs_final_inventory": 1.5665,
+          "mean_settlement_change": 0.035675,
+          "action_fraction": {
+            "idle": 0.2228,
+            "join": 0.107975,
+            "wide": 0.154775,
+            "bid": 0.06710833333333334,
+            "ask": 0.1182,
+            "lean_buy": 0.22890833333333332,
+            "lean_sell": 0.10023333333333333
+          },
+          "delta_pnl": {
+            "mean": 0.07976,
+            "ci95": [
+              0.03803974999999999,
+              0.12311287499999997
+            ]
+          },
+          "delta_reward": {
+            "mean": 0.024354999999999974,
+            "ci95": [
+              -0.01692588750000002,
+              0.06732414999999999
+            ]
+          }
+        },
+        "29": {
+          "episodes": 2000,
+          "mean_pnl": 0.014120000000000032,
+          "pnl_sd": 1.4098622206941607,
+          "worst_5pct_mean_pnl": -2.5934,
+          "loss_rate": 0.484,
+          "mean_reward": -0.13838525000000002,
+          "mean_penalty": 0.1525052500000001,
+          "mean_fees": 0.0,
+          "mean_fills": 18.7175,
+          "mean_max_drawdown": 0.86719,
+          "mean_abs_inventory": 1.7591583333333334,
+          "mean_abs_final_inventory": 2.4905,
+          "mean_settlement_change": 0.0045549999999999905,
+          "action_fraction": {
+            "idle": 0.131725,
+            "join": 0.071875,
+            "wide": 0.25075,
+            "bid": 0.12896666666666667,
+            "ask": 0.1228,
+            "lean_buy": 0.06494166666666666,
+            "lean_sell": 0.22894166666666665
+          },
+          "delta_pnl": {
+            "mean": 0.05231500000000001,
+            "ci95": [
+              -0.008288999999999993,
+              0.11094837499999997
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.05189400000000004,
+            "ci95": [
+              -0.11189925625000004,
+              0.007321456249999853
+            ]
+          }
+        },
+        "47": {
+          "episodes": 2000,
+          "mean_pnl": 0.03952000000000002,
+          "pnl_sd": 1.2650110656030045,
+          "worst_5pct_mean_pnl": -2.3581,
+          "loss_rate": 0.5015,
+          "mean_reward": -0.07280974999999999,
+          "mean_penalty": 0.11232975000000005,
+          "mean_fees": 0.0,
+          "mean_fills": 20.071,
+          "mean_max_drawdown": 0.711835,
+          "mean_abs_inventory": 1.3892583333333335,
+          "mean_abs_final_inventory": 2.142,
+          "mean_settlement_change": 0.04632000000000001,
+          "action_fraction": {
+            "idle": 0.111975,
+            "join": 0.089325,
+            "wide": 0.170675,
+            "bid": 0.14469166666666666,
+            "ask": 0.17415,
+            "lean_buy": 0.13865,
+            "lean_sell": 0.17053333333333334
+          },
+          "delta_pnl": {
+            "mean": 0.07771499999999999,
+            "ci95": [
+              0.024521000000000008,
+              0.13017499999999996
+            ]
+          },
+          "delta_reward": {
+            "mean": 0.01368149999999999,
+            "ci95": [
+              -0.0398549875,
+              0.06596991874999988
+            ]
+          }
+        },
+        "71": {
+          "episodes": 2000,
+          "mean_pnl": 0.016235000000000017,
+          "pnl_sd": 1.2286220455617831,
+          "worst_5pct_mean_pnl": -2.2337,
+          "loss_rate": 0.508,
+          "mean_reward": -0.11086974999999998,
+          "mean_penalty": 0.12710475000000007,
+          "mean_fees": 0.0,
+          "mean_fills": 20.887,
+          "mean_max_drawdown": 0.7348150000000001,
+          "mean_abs_inventory": 1.5411083333333333,
+          "mean_abs_final_inventory": 2.124,
+          "mean_settlement_change": 0.019580000000000007,
+          "action_fraction": {
+            "idle": 0.09278333333333333,
+            "join": 0.08165,
+            "wide": 0.11850833333333333,
+            "bid": 0.18121666666666666,
+            "ask": 0.19051666666666667,
+            "lean_buy": 0.15395833333333334,
+            "lean_sell": 0.18136666666666668
+          },
+          "delta_pnl": {
+            "mean": 0.05442999999999999,
+            "ci95": [
+              0.0067216249999999915,
+              0.10501887499999996
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.024378500000000004,
+            "ci95": [
+              -0.07258061875000002,
+              0.026072412499999986
+            ]
+          }
+        },
+        "97": {
+          "episodes": 2000,
+          "mean_pnl": -0.0011199999999999734,
+          "pnl_sd": 1.4982531918582573,
+          "worst_5pct_mean_pnl": -2.5281,
+          "loss_rate": 0.5,
+          "mean_reward": -0.18622949999999994,
+          "mean_penalty": 0.18510950000000012,
+          "mean_fees": 0.0,
+          "mean_fills": 20.8265,
+          "mean_max_drawdown": 0.92545,
+          "mean_abs_inventory": 1.9744666666666666,
+          "mean_abs_final_inventory": 2.5975,
+          "mean_settlement_change": 0.008340000000000009,
+          "action_fraction": {
+            "idle": 0.10988333333333333,
+            "join": 0.11634166666666666,
+            "wide": 0.15929166666666666,
+            "bid": 0.11636666666666666,
+            "ask": 0.14503333333333332,
+            "lean_buy": 0.14225,
+            "lean_sell": 0.21083333333333334
+          },
+          "delta_pnl": {
+            "mean": 0.03707500000000001,
+            "ci95": [
+              -0.024314875,
+              0.10360912499999998
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.09973824999999996,
+            "ci95": [
+              -0.16101274374999996,
+              -0.03240913124999998
+            ]
+          }
+        }
+      },
+      "fit_variation": {
+        "reward": {
+          "min": -0.18622949999999994,
+          "max": -0.06213625,
+          "sd": 0.05051729343984591
+        },
+        "pnl": {
+          "min": -0.0011199999999999734,
+          "max": 0.04156500000000001,
+          "sd": 0.018163033681078716
+        }
+      },
+      "delta_reward": {
+        "mean": -0.027594850000000004,
+        "ci95": [
+          -0.06671381625000002,
+          0.013906241249999986
+        ]
+      },
+      "delta_pnl": {
+        "mean": 0.060259,
+        "ci95": [
+          0.020955899999999993,
+          0.10168044999999996
+        ]
+      },
+      "episode_rows": 10000,
+      "scenarios": 2000
+    },
+    "dqn-1048576": {
+      "mean_pnl": 0.07738400000000002,
+      "pnl_sd": 1.9953834248197022,
+      "worst_5pct_mean_pnl": -3.61156,
+      "loss_rate": 0.3965,
+      "mean_reward": -0.10184350000000005,
+      "mean_penalty": 0.1792275000000001,
+      "mean_fees": 0.0,
+      "mean_fills": 18.17,
+      "mean_max_drawdown": 1.1983529999999998,
+      "mean_abs_inventory": 1.871843333333333,
+      "mean_abs_final_inventory": 4.01,
+      "mean_settlement_change": 0.09846600000000001,
+      "action_fraction": {
+        "idle": 0.13616166666666665,
+        "join": 0.07857333333333333,
+        "wide": 0.12664666666666666,
+        "bid": 0.246345,
+        "ask": 0.17475,
+        "lean_buy": 0.06404333333333333,
+        "lean_sell": 0.17348
+      },
+      "fits": {
+        "11": {
+          "episodes": 2000,
+          "mean_pnl": 0.05751500000000002,
+          "pnl_sd": 2.070311418473011,
+          "worst_5pct_mean_pnl": -3.7281999999999997,
+          "loss_rate": 0.406,
+          "mean_reward": -0.12231775000000007,
+          "mean_penalty": 0.1798327500000001,
+          "mean_fees": 0.0,
+          "mean_fills": 18.143,
+          "mean_max_drawdown": 1.240815,
+          "mean_abs_inventory": 1.8139416666666666,
+          "mean_abs_final_inventory": 4.184,
+          "mean_settlement_change": 0.08879000000000001,
+          "action_fraction": {
+            "idle": 0.15123333333333333,
+            "join": 0.018316666666666665,
+            "wide": 0.019466666666666667,
+            "bid": 0.36693333333333333,
+            "ask": 0.0988,
+            "lean_buy": 0.097,
+            "lean_sell": 0.24825
+          },
+          "delta_pnl": {
+            "mean": 0.09570999999999998,
+            "ci95": [
+              0.006603374999999986,
+              0.18616762499999995
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.03582650000000011,
+            "ci95": [
+              -0.1250869437500001,
+              0.05392090624999988
+            ]
+          }
+        },
+        "29": {
+          "episodes": 2000,
+          "mean_pnl": 0.041265000000000024,
+          "pnl_sd": 2.128062657703611,
+          "worst_5pct_mean_pnl": -3.6085000000000007,
+          "loss_rate": 0.4005,
+          "mean_reward": -0.16231825000000008,
+          "mean_penalty": 0.20358325000000013,
+          "mean_fees": 0.0,
+          "mean_fills": 19.734,
+          "mean_max_drawdown": 1.3245550000000001,
+          "mean_abs_inventory": 1.9974583333333336,
+          "mean_abs_final_inventory": 4.358,
+          "mean_settlement_change": 0.060675,
+          "action_fraction": {
+            "idle": 0.058825,
+            "join": 0.005716666666666667,
+            "wide": 0.052691666666666664,
+            "bid": 0.21243333333333334,
+            "ask": 0.14085,
+            "lean_buy": 0.05708333333333333,
+            "lean_sell": 0.4724
+          },
+          "delta_pnl": {
+            "mean": 0.07946,
+            "ci95": [
+              -0.013382375000000002,
+              0.17409224999999995
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.07582700000000009,
+            "ci95": [
+              -0.16759522500000007,
+              0.02050886874999986
+            ]
+          }
+        },
+        "47": {
+          "episodes": 2000,
+          "mean_pnl": 0.06534500000000004,
+          "pnl_sd": 2.183851456616792,
+          "worst_5pct_mean_pnl": -3.7458,
+          "loss_rate": 0.405,
+          "mean_reward": -0.166298,
+          "mean_penalty": 0.23164300000000015,
+          "mean_fees": 0.0,
+          "mean_fills": 18.1345,
+          "mean_max_drawdown": 1.374345,
+          "mean_abs_inventory": 2.2723666666666666,
+          "mean_abs_final_inventory": 4.4655,
+          "mean_settlement_change": 0.08880000000000002,
+          "action_fraction": {
+            "idle": 0.13143333333333335,
+            "join": 0.19194166666666668,
+            "wide": 0.2277,
+            "bid": 0.18959166666666666,
+            "ask": 0.223875,
+            "lean_buy": 0.015375,
+            "lean_sell": 0.020083333333333335
+          },
+          "delta_pnl": {
+            "mean": 0.10354000000000002,
+            "ci95": [
+              0.00862362500000002,
+              0.20023087499999992
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.07980675000000005,
+            "ci95": [
+              -0.17505905624999998,
+              0.016821149999999913
+            ]
+          }
+        },
+        "71": {
+          "episodes": 2000,
+          "mean_pnl": 0.12008500000000003,
+          "pnl_sd": 1.8212564976933356,
+          "worst_5pct_mean_pnl": -3.5591000000000004,
+          "loss_rate": 0.363,
+          "mean_reward": -0.02252125000000004,
+          "mean_penalty": 0.14260625000000007,
+          "mean_fees": 0.0,
+          "mean_fills": 16.7735,
+          "mean_max_drawdown": 1.0518200000000002,
+          "mean_abs_inventory": 1.6192916666666668,
+          "mean_abs_final_inventory": 3.6995,
+          "mean_settlement_change": 0.1554,
+          "action_fraction": {
+            "idle": 0.276425,
+            "join": 0.15226666666666666,
+            "wide": 0.130475,
+            "bid": 0.1571,
+            "ask": 0.18824166666666667,
+            "lean_buy": 0.0846,
+            "lean_sell": 0.010891666666666666
+          },
+          "delta_pnl": {
+            "mean": 0.15828000000000003,
+            "ci95": [
+              0.08054675000000001,
+              0.235235125
+            ]
+          },
+          "delta_reward": {
+            "mean": 0.06396999999999993,
+            "ci95": [
+              -0.013705081250000068,
+              0.1414155499999999
+            ]
+          }
+        },
+        "97": {
+          "episodes": 2000,
+          "mean_pnl": 0.10271000000000002,
+          "pnl_sd": 1.7350528695489555,
+          "worst_5pct_mean_pnl": -3.2962000000000002,
+          "loss_rate": 0.408,
+          "mean_reward": -0.03576225000000005,
+          "mean_penalty": 0.13847225000000005,
+          "mean_fees": 0.0,
+          "mean_fills": 18.065,
+          "mean_max_drawdown": 1.00023,
+          "mean_abs_inventory": 1.6561583333333334,
+          "mean_abs_final_inventory": 3.343,
+          "mean_settlement_change": 0.09866499999999999,
+          "action_fraction": {
+            "idle": 0.06289166666666667,
+            "join": 0.024625,
+            "wide": 0.2029,
+            "bid": 0.30566666666666664,
+            "ask": 0.22198333333333334,
+            "lean_buy": 0.06615833333333333,
+            "lean_sell": 0.115775
+          },
+          "delta_pnl": {
+            "mean": 0.14090499999999997,
+            "ci95": [
+              0.067380375,
+              0.21452112499999998
+            ]
+          },
+          "delta_reward": {
+            "mean": 0.05072899999999993,
+            "ci95": [
+              -0.023804831250000064,
+              0.12294498124999986
+            ]
+          }
+        }
+      },
+      "fit_variation": {
+        "reward": {
+          "min": -0.166298,
+          "max": -0.02252125000000004,
+          "sd": 0.0687195820299789
+        },
+        "pnl": {
+          "min": 0.041265000000000024,
+          "max": 0.12008500000000003,
+          "sd": 0.032821785905096636
+        }
+      },
+      "delta_reward": {
+        "mean": -0.015352250000000072,
+        "ci95": [
+          -0.07888169250000007,
+          0.04806417749999992
+        ]
+      },
+      "delta_pnl": {
+        "mean": 0.11557899999999997,
+        "ci95": [
+          0.052264149999999995,
+          0.17838579999999998
+        ]
+      },
+      "episode_rows": 10000,
+      "scenarios": 2000
+    },
+    "ppo-1048576": {
+      "mean_pnl": -0.021564999999999966,
+      "pnl_sd": 1.459860863284243,
+      "worst_5pct_mean_pnl": -2.69068,
+      "loss_rate": 0.4989,
+      "mean_reward": -0.25534309999999993,
+      "mean_penalty": 0.2337781000000001,
+      "mean_fees": 0.0,
+      "mean_fills": 23.1506,
+      "mean_max_drawdown": 0.9585119999999999,
+      "mean_abs_inventory": 2.268863333333333,
+      "mean_abs_final_inventory": 2.4488,
+      "mean_settlement_change": -0.004815999999999996,
+      "action_fraction": {
+        "idle": 0.08732,
+        "join": 0.25053,
+        "wide": 0.16564833333333334,
+        "bid": 0.05238,
+        "ask": 0.06649333333333333,
+        "lean_buy": 0.07781833333333334,
+        "lean_sell": 0.29981
+      },
+      "fits": {
+        "11": {
+          "episodes": 2000,
+          "mean_pnl": 0.08511000000000002,
+          "pnl_sd": 1.0788365177430768,
+          "worst_5pct_mean_pnl": -2.1734,
+          "loss_rate": 0.4525,
+          "mean_reward": -0.05111949999999997,
+          "mean_penalty": 0.1362295000000001,
+          "mean_fees": 0.0,
+          "mean_fills": 21.3605,
+          "mean_max_drawdown": 0.6550999999999999,
+          "mean_abs_inventory": 1.5927166666666668,
+          "mean_abs_final_inventory": 1.7045,
+          "mean_settlement_change": 0.033284999999999995,
+          "action_fraction": {
+            "idle": 0.0,
+            "join": 0.26260833333333333,
+            "wide": 0.6301833333333333,
+            "bid": 0.008008333333333333,
+            "ask": 0.000225,
+            "lean_buy": 0.098975,
+            "lean_sell": 0.0
+          },
+          "delta_pnl": {
+            "mean": 0.12330499999999998,
+            "ci95": [
+              0.08431724999999998,
+              0.16734537499999996
+            ]
+          },
+          "delta_reward": {
+            "mean": 0.035371750000000014,
+            "ci95": [
+              -0.004773556249999996,
+              0.07962271249999996
+            ]
+          }
+        },
+        "29": {
+          "episodes": 2000,
+          "mean_pnl": -0.0014649999999999678,
+          "pnl_sd": 0.7119585284608395,
+          "worst_5pct_mean_pnl": -1.4422999999999997,
+          "loss_rate": 0.505,
+          "mean_reward": -0.10415724999999997,
+          "mean_penalty": 0.10269225000000005,
+          "mean_fees": 0.0,
+          "mean_fills": 24.6535,
+          "mean_max_drawdown": 0.5385650000000001,
+          "mean_abs_inventory": 1.4707416666666668,
+          "mean_abs_final_inventory": 1.0625,
+          "mean_settlement_change": 0.0066949999999999996,
+          "action_fraction": {
+            "idle": 0.0,
+            "join": 0.144325,
+            "wide": 0.19290833333333332,
+            "bid": 0.2538916666666667,
+            "ask": 0.03475,
+            "lean_buy": 1.6666666666666667e-05,
+            "lean_sell": 0.3741083333333333
+          },
+          "delta_pnl": {
+            "mean": 0.036730000000000006,
+            "ci95": [
+              0.012585874999999996,
+              0.058946499999999985
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.017665999999999987,
+            "ci95": [
+              -0.042575468749999984,
+              0.005522906250000005
+            ]
+          }
+        },
+        "47": {
+          "episodes": 2000,
+          "mean_pnl": -0.04923999999999995,
+          "pnl_sd": 1.488578098313081,
+          "worst_5pct_mean_pnl": -2.5592,
+          "loss_rate": 0.5155,
+          "mean_reward": -0.3085722499999999,
+          "mean_penalty": 0.25933225000000015,
+          "mean_fees": 0.0,
+          "mean_fills": 28.124,
+          "mean_max_drawdown": 1.07292,
+          "mean_abs_inventory": 2.5799416666666666,
+          "mean_abs_final_inventory": 2.712,
+          "mean_settlement_change": -0.014374999999999983,
+          "action_fraction": {
+            "idle": 0.0,
+            "join": 0.177425,
+            "wide": 0.0,
+            "bid": 0.0,
+            "ask": 0.0005,
+            "lean_buy": 0.27796666666666664,
+            "lean_sell": 0.5441083333333333
+          },
+          "delta_pnl": {
+            "mean": -0.011044999999999973,
+            "ci95": [
+              -0.07272537499999997,
+              0.048492999999999974
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.22208099999999995,
+            "ci95": [
+              -0.28513282499999987,
+              -0.16110469375
+            ]
+          }
+        },
+        "71": {
+          "episodes": 2000,
+          "mean_pnl": -0.06655999999999994,
+          "pnl_sd": 1.372307246934882,
+          "worst_5pct_mean_pnl": -2.6755999999999993,
+          "loss_rate": 0.503,
+          "mean_reward": -0.25512874999999996,
+          "mean_penalty": 0.1885687500000001,
+          "mean_fees": 0.0,
+          "mean_fills": 31.8705,
+          "mean_max_drawdown": 0.9023800000000001,
+          "mean_abs_inventory": 1.9590583333333333,
+          "mean_abs_final_inventory": 2.3475,
+          "mean_settlement_change": 0.004750000000000002,
+          "action_fraction": {
+            "idle": 0.03676666666666667,
+            "join": 0.6682916666666666,
+            "wide": 0.004633333333333333,
+            "bid": 0.0,
+            "ask": 0.04750833333333333,
+            "lean_buy": 0.012133333333333333,
+            "lean_sell": 0.23066666666666666
+          },
+          "delta_pnl": {
+            "mean": -0.02836499999999998,
+            "ci95": [
+              -0.08333349999999999,
+              0.024562499999999956
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.16863749999999994,
+            "ci95": [
+              -0.22427518749999995,
+              -0.11328302500000001
+            ]
+          }
+        },
+        "97": {
+          "episodes": 2000,
+          "mean_pnl": -0.07567,
+          "pnl_sd": 2.2074550912963202,
+          "worst_5pct_mean_pnl": -2.949600000000001,
+          "loss_rate": 0.5185,
+          "mean_reward": -0.5577377499999998,
+          "mean_penalty": 0.4820677500000002,
+          "mean_fees": 0.0,
+          "mean_fills": 9.7445,
+          "mean_max_drawdown": 1.6235950000000001,
+          "mean_abs_inventory": 3.7418583333333335,
+          "mean_abs_final_inventory": 4.4175,
+          "mean_settlement_change": -0.05443499999999998,
+          "action_fraction": {
+            "idle": 0.3998333333333333,
+            "join": 0.0,
+            "wide": 0.0005166666666666667,
+            "bid": 0.0,
+            "ask": 0.24948333333333333,
+            "lean_buy": 0.0,
+            "lean_sell": 0.3501666666666667
+          },
+          "delta_pnl": {
+            "mean": -0.03747499999999999,
+            "ci95": [
+              -0.133149125,
+              0.058253249999999986
+            ]
+          },
+          "delta_reward": {
+            "mean": -0.47124649999999985,
+            "ci95": [
+              -0.5679223999999998,
+              -0.37351184999999987
+            ]
+          }
+        }
+      },
+      "fit_variation": {
+        "reward": {
+          "min": -0.5577377499999998,
+          "max": -0.05111949999999997,
+          "sd": 0.19927390241916393
+        },
+        "pnl": {
+          "min": -0.07567,
+          "max": 0.08511000000000002,
+          "sd": 0.06614637612900649
+        }
+      },
+      "delta_reward": {
+        "mean": -0.16885184999999997,
+        "ci95": [
+          -0.21334234749999995,
+          -0.1249085387500001
+        ]
+      },
+      "delta_pnl": {
+        "mean": 0.01663,
+        "ci95": [
+          -0.028067949999999987,
+          0.06017209999999994
+        ]
+      },
+      "episode_rows": 10000,
+      "scenarios": 2000
+    }
+  },
+  "schema_version": 1,
+  "phase": "selection",
+  "config": {
+    "steps": 60,
+    "max_inventory": 5,
+    "order_size": 1,
+    "fee": 0.0,
+    "risk_penalty": 0.0005,
+    "initial_probability": 0.5,
+    "tick_size": 0.01,
+    "volatility": 0.1,
+    "adverse_selection": 0.8,
+    "arrival_rate": 0.65
+  },
+  "budgets": [
+    1048576
+  ],
+  "training_seeds": [
+    11,
+    29,
+    47,
+    71,
+    97
+  ],
+  "training_config": {
+    "steps": 60,
+    "max_inventory": 5,
+    "order_size": 1,
+    "fee": 0.0,
+    "risk_penalty": 0.0005,
+    "initial_probability": 0.5,
+    "tick_size": 0.01,
+    "volatility": 0.1,
+    "adverse_selection": 0.35,
+    "arrival_rate": 0.65
+  },
+  "training_settings": {
+    "q": {
+      "hyperparameters": {
+        "gamma": 0.99,
+        "alpha": 0.08,
+        "epsilon_start": 0.6,
+        "epsilon_end": 0.05,
+        "decay_fraction": 0.8,
+        "cuts": [
+          [
+            0.3,
+            0.7
+          ],
+          [
+            0.03
+          ],
+          [
+            -0.5,
+            -1e-07,
+            1e-07,
+            0.5
+          ],
+          [
+            0.1,
+            0.4
+          ],
+          [],
+          [
+            -0.2,
+            0.2
+          ]
+        ]
+      },
+      "versions": {
+        "numpy": "2.5.5",
+        "gymnasium": "1.4.0"
+      }
+    },
+    "dqn": {
+      "hyperparameters": {
+        "gamma": 0.99,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "policy_kwargs": {
+          "net_arch": [
+            64,
+            64
+          ]
+        },
+        "buffer_size": 50000,
+        "learning_starts": 256,
+        "train_freq": 4,
+        "gradient_steps": 1,
+        "target_update_interval": 500,
+        "exploration_fraction": 0.5,
+        "exploration_final_eps": 0.05
+      },
+      "versions": {
+        "numpy": "2.5.5",
+        "gymnasium": "1.4.0",
+        "stable-baselines3": "2.9.2",
+        "torch": "2.16.0"
+      }
+    },
+    "ppo": {
+      "hyperparameters": {
+        "gamma": 0.99,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "policy_kwargs": {
+          "net_arch": [
+            64,
+            64
+          ]
+        },
+        "n_steps": 128,
+        "n_epochs": 5,
+        "gae_lambda": 0.95,
+        "clip_range": 0.2,
+        "ent_coef": 0.01
+      },
+      "versions": {
+        "numpy": "2.5.5",
+        "gymnasium": "1.4.0",
+        "stable-baselines3": "2.9.2",
+        "torch": "2.16.0"
+      }
+    }
+  },
+  "dqn_action_seeds": {
+    "11": 12884901899,
+    "29": 12884901917,
+    "47": 12884901935,
+    "71": 12884901959,
+    "97": 12884901985
+  },
+  "random_policy_seed": 314,
+  "first_scenario": 400000,
+  "last_scenario": 401999,
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 7301
+  },
+  "sha256": {
+    "models": {
+      "models/q-1048576-11.json": "dd8ee61fd9650e55f4a2bc8ced794b0f9bb5f0a000baede04cd5cf8fd3681766",
+      "models/q-1048576-29.json": "30ecc638fb5c84ba8a37b69125624cf82a06f5953ff7a5ade92ba44be4074cc3",
+      "models/q-1048576-47.json": "d28fbcca6e25f336ebae7850ab494ce744a943a06379370e7fc97c5cb5a3c090",
+      "models/q-1048576-71.json": "6a6d4f55490e5f171f36ef2b00e1f1bf7a28d0a9e4fd59d583e0a4edc7c2385c",
+      "models/q-1048576-97.json": "84a8db613c3101f2ee0c39cd08110a7b55d95ca43575179303628447afff604c",
+      "models/dqn-1048576-11.json": "d18c50f3cf522df5bcdbe8b01d6a4ef34400d889e4287d7459e7e27e0bce4998",
+      "models/dqn-1048576-29.json": "f97ece0d73f78dbe0dc38dfe8673040ec043f66037591d5fd526e2761f469ee0",
+      "models/dqn-1048576-47.json": "b2b6cc7c613b4c9b47306ad2f2d7b5f39f280541d5d1a845d2e779ead367c512",
+      "models/dqn-1048576-71.json": "e13264d8ddede77bc47a522fd783f160b0f3be04263e327caae3088ce2cecf93",
+      "models/dqn-1048576-97.json": "6cdafa2c09d30cbc52ecc89d2e0fcdfc73faaafe9faaf6e080b1a015ca133087",
+      "models/ppo-1048576-11.json": "b232c58b579364a6c68489fa495118f89c0d504307d2ac57f0cc83b62b5e44cb",
+      "models/ppo-1048576-29.json": "b42db26e0d6870ae19f4215a98f3717813707a9913f0909e41a9f0b927a50500",
+      "models/ppo-1048576-47.json": "bd30c9cb7d553ec382cc6474b2f8c9157f333ee23ab55e6de3310f426a64fa98",
+      "models/ppo-1048576-71.json": "7c55c0df1a64280421d655ea3e270651ff4de5fc3ab904d6e54a95bf1f8b10f0",
+      "models/ppo-1048576-97.json": "f7318f93e8f66d29e241d90c814a5968bcd00cfb2e0f9eca5b76a7cafb6800be"
+    },
+    "episodes.csv": "fd98e5feb1f3b4c4f1b913b4453ba6424c8feebd7ccbb41671e5e096271221df",
+    "protocol.md": "a12b392af1b7c66276333897c693e18824ea3e6c9317323cbc1139b490c597eb",
+    "score.py": "9568147181a67fb7c0a93801c03088b7deeac32d4eeeb442aa7beda93032f4f6",
+    "fit.py": "959c9a790349347517a1443bc25aa0e2917bb877340584fbd0a048565e083a18",
+    "uv.lock": "48d332b1318ccfcbf001d9000e72d9529652819491da8d66940f3eb0585c036a"
+  }
+}

@@ -52,6 +52,15 @@ training examples and instructions for changing costs and adverse selection.
 See the [study protocol](experiments/protocol.md), [research log](docs/progress.md)
 and [data sources](docs/data-research.md).
 
+## What the first study found
+
+The inventory rule led on mean reward across 5,000 held-out scenarios.
+Its mean loss in the worst 5% was $0.67, compared with $2.47 for the
+Q-table. All active strategies lost money on average under a strict
+historical fill rule. [Inspect the evidence and limitations](results/README.md).
+
+![Simulated P&L and the effect of inventory penalties](results/reward.svg)
+
 ## Scope
 
 Simulation and paper trading only. Public market data requires no trading

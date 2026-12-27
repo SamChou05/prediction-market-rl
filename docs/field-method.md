@@ -51,7 +51,7 @@ checkpoint. This example uses a model from the [training protocol](../experiment
 
 ```bash
 .venv/bin/python experiments/field.py runs/field/hearts.jsonl --steps 7200 \
-  --model runs/study/models/q-8192-11.json --latency-ms 0 250 1000 \
+  --model runs/primary/models/q-8192-11.json --latency-ms 0 250 1000 \
   --max-age-ms 5000 60000 --max-gap-ms 8000
 ```
 

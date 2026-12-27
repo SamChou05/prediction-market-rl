@@ -20,3 +20,5 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 08:58 | Reproduced the demo in a clean GitHub clone. | The model, CSV, summary and HTML matched byte for byte, with no neural or archive packages installed. |
 | 09:02 | Completed the live Q-table paper test. | 60 GET attempts, one future server timestamp rejected, 59 observations, one gap, zero simulated fills. Every decision and summary matched offline replay byte for byte. |
 | 09:03 | Added historical scoring and a follow-up experiment design. | All 245 current tests passed. [Training reward experiment](../experiments/reward-protocol.md) changes only training targets. |
+| 09:04 | Verified training-only reward variants. | Retrained one 8,192-step fit per algorithm using the binary reward. All three were byte-identical to their earlier checkpoints. |
+| 09:05 | Added a first-hour walkthrough and tested its fee exercise. | 1,500 pairs of policy episodes matched the predicted fee difference exactly up to numerical rounding. |

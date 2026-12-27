@@ -105,3 +105,25 @@ accordingly when studying size sensitivity. See [replay mechanics](replay.md).
 A paper session ends at its last usable midpoint. Supply `--settlement 0`
 or `--settlement 1` to offline replay only after independently verifying
 the outcome for that specific token.
+
+## Research extensions
+
+The default goal is still binary settlement. For an advanced experiment, use
+`pmrl train q --steps 131072 --seed 29 --reward-mode posterior --out runs/conditional.json`.
+Compare that model with the ordinary Q-table trained on the same seed and
+budget. Only the training signal changes. See the
+[reward experiment design](../experiments/reward-protocol.md).
+
+The first controlled study has a [reproduction guide](study-method.md).
+The [larger historical archive](archive.md) requires the optional archive
+extra. With the archive converted and the frozen study models available,
+run the following to score the eligible markets and write the per-market audit.
+
+```bash
+.venv/bin/python experiments/archive_score.py --archive runs/archive \
+  --root runs/primary --out runs/archive-study
+```
+
+The [historical protocol](../experiments/archive-protocol.md) explains how to
+count markets, model exposure through gaps, and interpret the timing assumption.
+For one recording, use the [field analysis script](field-method.md).

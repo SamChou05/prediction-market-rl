@@ -40,7 +40,7 @@ We also want to know whether gains depend on the assumed fill and price laws.
 ## Reproduction
 
 Install with `uv sync --locked --extra deep`. From the repository root, run
-`.venv/bin/python experiments/fit.py --out runs/study --workers 2`.
+`.venv/bin/python experiments/fit.py --out runs/primary --workers 2`.
 The training script resumes only when a saved model matches that job.
 
 ## Amendment A, 2026-12-27 08:48 UTC

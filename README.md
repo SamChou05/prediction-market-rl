@@ -30,6 +30,8 @@ the **inventory** rule with the **q** learner. Which loses less in the worst
 
 ## Learning path
 
+Start with [your first hour in the lab](docs/learn/first-hour.md). Follow one fill, calculate a Q-update and predict the exact cost of a fee change.
+
 | Step | Question | Exercise |
 | --- | --- | --- |
 | 1 | How does a fill change my risk? | [Work through one trade and a Q-update](docs/learn/README.md) |

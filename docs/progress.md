@@ -64,3 +64,24 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 18:00 | Reproduced the original simulator and archive comparisons. | The five simulation CSVs, five summaries and three archive CSVs matched exactly. The archive summary differed only in the recorded dependency lock digest after the optional WebSocket addition. |
 | 18:05 | Started follow-up reproduction checks from commit `6433f88`. | Retrain three innovation fits and one new PPO seed pair, reuse the other checkpoints, and independently regenerate the follow-up reports. |
 | 18:07 | Verified an offline teaching edition. | Opened all three exercises in the extracted package with networking disabled. Checked 37 HTML pages and 413 relative links on mobile and desktop. |
+| 18:19 | All five additional checkpoint files matched exactly. | First seed for Q, DQN and PPO with innovation training, plus replication seed 101 under both training rewards. |
+| 18:22 | Recomputed the three reward comparisons. | All three summaries, including their underlying CSV fingerprints, matched byte for byte. |
+| 18:29 | Recomputed the fresh-seed PPO replication. | All five phase summaries and CSV fingerprints matched. |
+| 18:30 | Reran historical transfer and both prospective analyses. | Historical transfer, primary Bitcoin scores, every market-level CSV row and the separate clock report matched exactly. |
+| 18:32 | Verified the football replay results and full installation from the GitHub clone. | All 36 cases and both coverage grids matched. 388 tests passed with optional packages installed. Lock, lint and formatting checks passed. |
+
+## What the study counts mean
+
+The three simulator experiments used **159 distinct trained policies** and
+78,618,624 training transitions. They produced 1,097,000 policy episodes
+across shared scenarios. One episode is a single policy on a single test
+path. A large episode count does not imply that many independent markets.
+Reproduction runs, demonstrations and superseded DQN checkpoints are excluded.
+
+We retrained 50 of those policies on the same machine from a clean GitHub
+checkout. The other 109 were reused for scoring. Every regenerated checkpoint
+matched exactly. The comparison also used locally retained inputs, including
+the public archive and original recordings. Another machine or a new market
+recording may yield different results. The [study guide](study-method.md)
+explains the data checks, and the [first hour](learn/first-hour.md) gives a
+short route through the experiments without waiting for neural training.

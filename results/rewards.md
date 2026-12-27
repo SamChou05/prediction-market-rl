@@ -97,8 +97,8 @@ here directly to a rule's mean in that study would mix scenario differences
 with algorithm differences.
 
 The long-budget PPO innovation result motivated a [fresh comparison with
-the inventory rule](../experiments/replication-protocol.md). The protocol
-uses new training seeds and new evaluation markets.
+the inventory rule](replication.md). That follow-up used new training seeds
+and new evaluation markets.
 
 - [Design and commands](../experiments/reward-protocol.md) and [reward derivation](../docs/rewards.md)
 - [8,192-step metrics](metrics/reward-8192.json), [131,072-step metrics](metrics/reward-131072.json)

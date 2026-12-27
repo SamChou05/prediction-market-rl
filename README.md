@@ -55,7 +55,7 @@ and [data sources](docs/data-research.md).
 For a deeper execution study, [record trades alongside quotes](docs/stream.md),
 then [compare assumptions about queue priority](docs/prints.md).
 
-## What the first study found
+## What the experiments found
 
 The inventory rule led on mean reward across 5,000 held-out scenarios.
 Its mean loss in the worst 5% was $0.67, compared with $2.47 for the
@@ -64,10 +64,14 @@ historical fill rule. [Inspect the evidence and limitations](results/README.md).
 
 ![Simulated P&L and the effect of inventory penalties](results/reward.svg)
 
-In a [second experiment](results/rewards.md), changing the training reward
-helped all three learners manage inventory at the planned middle budget.
-[Try two PPO models](examples/policies/README.md#compare-two-ways-of-training-ppo)
-on the same path and see why reward and trading profit can tell different stories.
+Reducing payout noise during training [helped all three learners](results/rewards.md).
+In a [fresh test on 10,000 simulated markets](results/replication.md), the
+adjusted PPO policy beat the inventory rule by 1.9¢ per episode on average
+reward. Its losses in the worst 5% were almost twice as large. Under all
+three stress conditions together, staying idle did best.
+
+[Compare two PPO models at the same decision](examples/policies/README.md#why-did-the-lead-reverse-on-the-final-step)
+to see how a 5¢ lead turned into an 87¢ deficit at settlement.
 
 ## Scope
 

@@ -67,3 +67,5 @@ Each phase saves `episodes.csv` and `summary.json` under
 Compare the fee shock with this subset. How close is the drop in profit to
 0.005 times the mean number of filled shares? Explain why this identity
 need not work when volatility changes too.
+
+[See the completed results and uncertainty intervals](../results/replication.md).

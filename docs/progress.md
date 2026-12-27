@@ -40,3 +40,9 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 11:11 | Independently audited reward scores and added a matched PPO example. | All 156 fingerprints verified. Settlement, pairing, tail losses and bootstrap comparisons reproduced from local data. |
 | 11:12 | Added crossed bootstrap comparisons for the replication. | Synthetic tests match a direct resampling calculation across both markets and training seeds. [Worked example](replication.md). |
 | 11:13 | Extended the episode explorer to compare multiple saved models on one path. | 378 tests passed. Verified both PPO policies at widths 320, 390, 720 and 1280. [Last-step exercise](../examples/policies/README.md#why-did-the-lead-reverse-on-the-final-step) reconciles a 92¢ reversal from binary settlement. |
+| 12:05 | Completed the third prospective capture. | 750 trades and 221 two-sided frames. Recorded as sparse without replacement. |
+| 12:41 | Completed all twelve fresh PPO training pairs. | 25,165,824 transitions with binary or innovation training. |
+| 12:48 | Completed [replication scores](../results/replication.md). | 520,000 policy episodes. Innovation PPO led inventory by 1.90¢ in mean default reward but lost more on average in the worst 5%. |
+| 13:05 | Completed the fourth prospective capture. | 1,961 trades and 295 two-sided frames. All four outcomes independently confirmed by 13:15 UTC. |
+| 13:13 | The Hearts recorder stopped at its consecutive error limit. | 3,089 valid rows from 3,122 attempts. The 8-second gap guard identified all 27 internal interruptions. The incomplete tape ends before settlement. |
+| 13:18 | Independently reproduced the replication metrics. | All 160 manifest entries, 168 policy summaries and 72 bootstrap intervals matched. All 65,000 paired fee rows reconciled to half a cent per fill. |

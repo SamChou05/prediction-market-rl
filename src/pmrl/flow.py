@@ -17,7 +17,7 @@ class Trade:
 @dataclass(frozen=True)
 class Frame:
     timestamp_ms: int  # Local clock when closing this interval and making the next decision.
-    book: BookSnapshot | None  # timestamp_ms matches frame. source_ms=None (receipt-clock analysis).
+    book: BookSnapshot | None  # Receipt clock. Exchange time lives in book_source_ms.
     trades: tuple[Trade, ...]  # Received after the previous decision up to and including this one.
     gap_before: bool = False  # Do not match or infer inventory changes during a broken interval.
     book_received_ms: int | None = None  # Local receipt of the latest applied book event.

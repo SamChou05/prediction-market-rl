@@ -286,3 +286,19 @@ def test_engine_rejects_invalid_transitions_and_options():
         engine.observe(LOW)
     with pytest.raises(ValueError, match="finish"):
         engine.finish()
+
+
+def test_archive_clock_accumulates_time_and_inventory_across_gaps():
+    policy = Recorder()
+    books = [FIRST, LOW, replace(HIGH, timestamp_ms=9000, gap_before=True)]
+    result = replay(books, policy, CONFIG, session_ms=(0, 10000))
+    np.testing.assert_allclose([state[3] for state in policy.states], [0.9, 0.8, 0.1])
+    assert policy.states[-1][4] == 0
+    assert result["gaps"] == 1 and result["fills"] == 1
+    assert result["inventory"] == 1 and result["decisions_past_horizon"] == 0
+
+
+@pytest.mark.parametrize("session", [(0, 0), (-1, 10), (1001, 2000), (0, 1000), (0, 1000.5), (1,)])
+def test_require_valid_declared_session(session):
+    with pytest.raises(ValueError, match="session_ms"):
+        replay([FIRST], Recorder(), CONFIG, session_ms=session)

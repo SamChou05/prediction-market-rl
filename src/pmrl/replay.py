@@ -124,6 +124,7 @@ class ReplayEngine:
         max_gap_ms: int = 60_000,
         max_age_ms: int = 60_000,
         latency_ms: int = 0,
+        session_ms: tuple[int, int] | None = None,
     ) -> None:
         if not _nonnegative_integer(max_gap_ms) or max_gap_ms == 0:
             raise ValueError("max_gap_ms must be a positive integer")
@@ -131,6 +132,14 @@ class ReplayEngine:
             raise ValueError("max_age_ms must be a nonnegative integer")
         if not _nonnegative_integer(latency_ms):
             raise ValueError("latency_ms must be a nonnegative integer")
+        if session_ms is not None and (
+            not isinstance(session_ms, tuple)
+            or len(session_ms) != 2
+            or not all(_nonnegative_integer(t) for t in session_ms)
+            or session_ms[0] >= session_ms[1]
+        ):
+            raise ValueError("session_ms must be a (start, end) pair with start < end")
+        self.session_ms = session_ms
         self.policy = policy
         self.config = config
         self.max_gap_ms = max_gap_ms
@@ -152,6 +161,10 @@ class ReplayEngine:
         if self._finished:
             raise ValueError("cannot observe after finish")
         validate_snapshot(book)
+        if self.session_ms is not None and not (
+            self.session_ms[0] <= book.timestamp_ms < self.session_ms[1]
+        ):
+            raise ValueError("snapshot outside session_ms [start, end)")
         previous = self._previous
         _validate_sequence(previous, book)
 
@@ -210,7 +223,11 @@ class ReplayEngine:
             previous_mid = self._mark if contiguous and self._mark is not None else mid
             self._mark = mid
             self._mark_timestamp_ms = book.timestamp_ms
-            left = max(0.0, 1 - self._counts["snapshots"] / self.config.steps)
+            if self.session_ms is None:
+                left = max(0.0, 1 - self._counts["snapshots"] / self.config.steps)
+            else:
+                start, end = self.session_ms
+                left = (end - book.timestamp_ms) / (end - start)
             state = observe(book, self.ledger.inventory, left, previous_mid, self.config)
             action = Action(self.policy.act(state))
             self._quote = quotes(action, book, self.ledger.inventory, self.config)
@@ -304,12 +321,18 @@ def replay(
     max_gap_ms: int = 60_000,
     max_age_ms: int = 60_000,
     latency_ms: int = 0,
+    session_ms: tuple[int, int] | None = None,
     on_step: Callable[[Record], None] | None = None,
 ) -> Record:
     """Run a finite tape or consume a live feed without preloading future observations."""
     _validate_settlement(settlement)
     engine = ReplayEngine(
-        policy, config, max_gap_ms=max_gap_ms, max_age_ms=max_age_ms, latency_ms=latency_ms
+        policy,
+        config,
+        max_gap_ms=max_gap_ms,
+        max_age_ms=max_age_ms,
+        latency_ms=latency_ms,
+        session_ms=session_ms,
     )
     for book in snapshots:
         row = engine.observe(book)

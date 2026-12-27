@@ -166,3 +166,11 @@ configuration for that session.
 good row starts fresh and cannot fill the earlier quote. For a tape collected
 every five seconds, `--max-gap-ms 8000` provides a second safeguard against
 unobserved intervals. Account for network delays when setting the threshold.
+
+When event times are known in advance, pass `session_ms=(start, end)` to
+`ReplayEngine` or `replay`. Both arguments are UTC Unix milliseconds. The
+engine uses `(end - timestamp_ms) / (end - start)` for the time feature
+and requires each observation to be within the half-open session. This
+preserves elapsed time through missing observations. One engine can retain
+the portfolio across all valid segments of one contract. Mark a break with
+`gap_before=True` on the first snapshot of each subsequent segment.

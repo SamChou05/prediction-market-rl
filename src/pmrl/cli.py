@@ -41,6 +41,12 @@ def _parser() -> argparse.ArgumentParser:
     train.add_argument("algorithm", choices=("q", "dqn", "ppo"))
     train.add_argument("--steps", type=_positive, default=32768, help="training transitions")
     train.add_argument("--seed", type=int, default=11)
+    train.add_argument(
+        "--reward-mode",
+        choices=("binary", "posterior", "innovation"),
+        default="binary",
+        help="training signal only, evaluation always uses binary settlement",
+    )
     train.add_argument("--out", type=Path, required=True, help="new model JSON file")
 
     compare = sub.add_parser(
@@ -166,7 +172,13 @@ def _run(args):
     if args.command == "train":
         if args.out.exists():
             raise FileExistsError(f"model already exists: {args.out}")
-        model = agents.train(args.algorithm, _config(args.config), args.steps, args.seed)
+        model = agents.train(
+            args.algorithm,
+            _config(args.config),
+            args.steps,
+            args.seed,
+            reward_mode=args.reward_mode,
+        )
         model.save(args.out)
         print(f"Saved {args.out} after {model.metadata['actual_steps']} transitions")
         return

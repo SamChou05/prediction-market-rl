@@ -19,6 +19,7 @@ class _Path:
     taker_buys: NDArray[np.bool_]
     uniforms: NDArray[np.float64]
     outcome: int
+    posterior: NDArray[np.float64]  # Before rounding, for training rewards only.
 
 
 def _draw_path(config: MarketConfig, rng: np.random.Generator) -> _Path:
@@ -61,7 +62,7 @@ def _draw_path(config: MarketConfig, rng: np.random.Generator) -> _Path:
     informed = (rng.random(n) < config.adverse_selection) & (signals != 0)
     noise_buys = rng.random(n) < depth[:-1, 0] / depth[:-1].sum(axis=1)
     taker_buys = np.where(informed, signals > 0, noise_buys)
-    return _Path(books, taker_buys, rng.random(n), outcome)
+    return _Path(books, taker_buys, rng.random(n), outcome, posterior)
 
 
 _DEFAULT_CONFIG = MarketConfig()

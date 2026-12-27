@@ -101,3 +101,15 @@ def test_standalone_episode(tmp_path):
     data = json.loads(embedded)
     assert data["seed"] == 101 and set(data["policies"]) == {"idle", "inventory", "fixed"}
     assert len(data["policies"]["fixed"]["steps"]) == 60
+
+
+@pytest.mark.parametrize("mode", ["posterior", "innovation"])
+def test_trial_reward_never_changes_evaluation(tmp_path, mode, capsys):
+    path = tmp_path / "trial.json"
+    main(["train", "q", "--steps", "256", "--out", str(path), "--reward-mode", mode])
+    capsys.readouterr()
+    assert json.loads(path.read_text())["metadata"]["reward_mode"] == mode
+    main(["trace", "--model", str(path), "--seed", "18"])
+    steps = [json.loads(s) for s in capsys.readouterr().out.splitlines()]
+    assert sum(s["reward"] + s["penalty"] for s in steps) == pytest.approx(steps[-1]["equity"])
+    assert steps[-1]["outcome"] in (0, 1)

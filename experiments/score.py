@@ -89,7 +89,7 @@ def _sha256(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def _models(root, budgets):
+def _models(root, budgets, reward_mode="binary"):
     expected = {fit.checkpoint(root, *job) for job in _jobs(fit.BUDGETS)}
     extras = set((root / "models").glob("*.json")) - expected
     if extras:
@@ -107,6 +107,8 @@ def _models(root, budgets):
         ) or MarketConfig(**m["config"]) != MarketConfig():
             raise ValueError(f"Checkpoint does not match training job: {path}")
 
+        if m.get("reward_mode", "binary") != reward_mode:
+            raise ValueError(f"Unexpected training reward mode in {path}")
         parameters = m["hyperparameters"].copy()
         if algorithm == "dqn":
             action_seed = parameters.pop("action_space_seed", None)

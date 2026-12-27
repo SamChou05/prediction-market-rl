@@ -85,7 +85,7 @@ def test_reject_mislabeled_neural_network(tmp_path):
 def test_dqn_exploration_has_its_own_stream(monkeypatch, seed):
     # Observe the draws SB3 actually makes, including the initial random actions.
     env = MarketEnv(MarketConfig(steps=16))
-    monkeypatch.setattr("pmrl.env.MarketEnv", lambda config: env)
+    monkeypatch.setattr("pmrl.rewards.MarketEnv", lambda config: env)
     sample, reset = env.action_space.sample, env.reset
     draws, reset_seeds = [], []
 

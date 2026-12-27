@@ -31,6 +31,8 @@ def _validate(metadata: dict, weights: dict[str, NDArray]) -> None:
         raise ValueError("Unsupported checkpoint version")
     if metadata["features"] != list(FEATURES) or metadata["actions"] != [a.name for a in Action]:
         raise ValueError("Incompatible observation or action order")
+    if metadata.get("reward_mode", "binary") not in ("binary", "posterior", "innovation"):
+        raise ValueError("Unknown training reward mode")
     algorithm = metadata["algorithm"]
     validate_run(algorithm, metadata["requested_steps"], metadata["seed"])
     actual = metadata["actual_steps"]

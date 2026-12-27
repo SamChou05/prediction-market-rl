@@ -14,12 +14,14 @@ from .model import FORMAT_VERSION, Model, load, validate_run
 __all__ = ["Model", "baseline", "load", "train"]
 
 
-def train(algorithm: str, config: MarketConfig, steps: int, seed: int) -> Model:
+def train(
+    algorithm: str, config: MarketConfig, steps: int, seed: int, *, reward_mode: str = "binary"
+) -> Model:
     """Train from scratch on a private simulator. Return a portable greedy policy."""
-    from pmrl.env import MarketEnv
+    from pmrl.rewards import training_env
 
     validate_run(algorithm, steps, seed)
-    env = MarketEnv(config)
+    env = training_env(config, reward_mode)
     packages = ["numpy", "gymnasium"]
     try:
         if algorithm == "q":
@@ -49,4 +51,6 @@ def train(algorithm: str, config: MarketConfig, steps: int, seed: int) -> Model:
         "features": list(FEATURES),
         "actions": [a.name for a in Action],
     }
+    if reward_mode != "binary":
+        metadata["reward_mode"] = reward_mode
     return Model(metadata, weights)

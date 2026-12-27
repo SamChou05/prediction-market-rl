@@ -129,6 +129,12 @@ positions, no market impact and no explicit collateral budget. These are
 research assumptions. We make no claim that a venue would accept these
 orders or that the returns are achievable.
 
+## Follow-up
+
+[What changes when the learner sees a less noisy reward?](rewards.md)
+We repeated training with two different ways to reduce payout noise,
+then tested on new markets with actual binary settlement.
+
 ## Audit trail
 
 - [Synthetic design](../experiments/protocol.md) and [reproduction commands](../docs/study-method.md).

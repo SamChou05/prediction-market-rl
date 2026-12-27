@@ -64,6 +64,11 @@ historical fill rule. [Inspect the evidence and limitations](results/README.md).
 
 ![Simulated P&L and the effect of inventory penalties](results/reward.svg)
 
+In a [second experiment](results/rewards.md), changing the training reward
+helped all three learners manage inventory at the planned middle budget.
+[Try two PPO models](examples/policies/README.md#compare-two-ways-of-training-ppo)
+on the same path and see why reward and trading profit can tell different stories.
+
 ## Scope
 
 Simulation and paper trading only. Public market data requires no trading

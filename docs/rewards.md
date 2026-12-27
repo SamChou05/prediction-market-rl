@@ -113,3 +113,5 @@ terminal expectation would miss 0.3¢ per long share.
 The [tests](../tests/test_rewards.py) check the original seeded paths, the
 cash ledger, the distinction between rounded prices and exact probabilities,
 and the adverse selection loss for a fully informed taker.
+
+[Read the results from 135 trained models](../results/rewards.md) or [try two frozen PPO policies](../examples/policies/README.md#compare-two-ways-of-training-ppo).

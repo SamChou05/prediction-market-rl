@@ -32,3 +32,9 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 10:05 | Completed the first planned five-minute capture. | 1,450 trades, 261 valid book frames and 259 contiguous intervals. Exchange stamps were later than local decision time on 249 books. |
 | 10:06 | Finished the 45 posterior-reward fits. | Started the innovation treatment on identical budgets and training seeds. |
 | 10:09 | Isolated an exploratory [clock sensitivity check](clock-sensitivity.md) from the registered analysis. | In the first session at 250 ms, fixed snapshot fills changed from 4 to 99. Trade-through fills stayed at 25. All 347 tests passed. |
+| 10:15 | Verified the first scheduled Bitcoin payout. | Two public sources agreed on session identity and the unique winning token. |
+| 10:50 | Completed the additional 45 innovation fits. | 135 fits in total across three training rewards, three budgets and three algorithms. |
+| 10:54 | Scored all 135 fits on 2,000 fresh binary payout paths. | 270,000 rows. All 15 middle-budget innovation fits improved mean reward over their matched controls. [Tables and intervals](../results/rewards.md). |
+| 11:05 | Logged the second capture as sparse. | 1,068 public prints and 217 two-sided observations. Below the registered minimum of 240. |
+| 11:09 | Registered and started the [PPO replication](../experiments/replication-protocol.md). | Twelve new seed pairs, matched binary and innovation training. The primary comparison uses 10,000 fresh scenarios against inventory. |
+| 11:11 | Independently audited reward scores and added a matched PPO example. | All 156 fingerprints verified. Settlement, pairing, tail losses and bootstrap comparisons reproduced from local data. |

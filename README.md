@@ -18,6 +18,12 @@ uv sync --locked
 uv run --locked pmrl demo --out runs/lesson
 ```
 
+Open **`runs/lesson/episode.html`** in your browser. Select a decision, then
+switch between the Q-table and the inventory rule. The market path stays
+fixed. Watch how a change in quotes affects fills and exposure at resolution.
+
+![Interactive comparison of market prices, fills, running net profit, inventory and action values](docs/episode.png)
+
 Open `runs/lesson/episodes.csv` to inspect the results by scenario. Compare
 the **inventory** rule with the **q** learner. Which loses less in the worst
 5% of episodes? Does that agree with their ranking by average reward?

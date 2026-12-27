@@ -90,3 +90,14 @@ def test_warn_for_tape_longer_than_configured_horizon(tmp_path, capsys):
     result = capsys.readouterr()
     assert "2 of 12 decisions" in result.err
     assert json.loads(result.out)["decisions_past_horizon"] == 2
+
+
+def test_standalone_episode(tmp_path):
+    page = tmp_path / "offline.html"
+    main(["inspect", "--seed", "101", "--out", str(page)])
+    html = page.read_text()
+    assert "__PMRL_DATA__" not in html and "https://" not in html
+    embedded = html.split('id="episode">', 1)[1].split("</script>", 1)[0]
+    data = json.loads(embedded)
+    assert data["seed"] == 101 and set(data["policies"]) == {"idle", "inventory", "fixed"}
+    assert len(data["policies"]["fixed"]["steps"]) == 60

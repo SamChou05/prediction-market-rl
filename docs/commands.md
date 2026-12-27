@@ -9,11 +9,20 @@ Each command accepts `--help`. Use a fresh output name each time.
 
 ```bash
 pmrl demo --out runs/lesson
+pmrl inspect --model runs/lesson/q.json --seed 73 --out runs/another-episode.html
 pmrl trace --model runs/lesson/q.json --seed 73 > runs/lesson/decisions.jsonl
 pmrl train q --steps 131072 --seed 29 --out runs/q-long.json
 pmrl evaluate --model runs/lesson/q.json --model runs/q-long.json \
   --episodes 1000 --start-seed 1100000 --out runs/comparison
 ```
+
+Open `runs/lesson/episode.html` locally. Use the arrow keys, the slider or
+a point on the chart to select a step. The price and P&L charts show the
+whole path for review. The chosen policy only received observations up to
+the current decision. The price chart shows a fill at the price of the
+previously posted order, aligned with the post-fill midpoint. The final
+P&L includes resolution. For another episode, use `pmrl inspect` with a
+new seed. Omit the model to explore just the rules.
 
 The demo trains a small Q-table, then runs it and four rules on the same
 simulated markets. Check `summary.json` for assumptions and `episodes.csv`

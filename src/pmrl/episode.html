@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Episode explorer · Prediction market RL</title>
+    <style>
+      :root {
+        --ink: #1b2d36;
+        --muted: #536873;
+        --soft: #eef2f0;
+        --paper: white;
+        --border: #dbe3e2;
+        --teal: #006e60;
+        --brick: #b34320;
+        --blue: #225c95;
+        --focus: #15649f;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f3f5f3;
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        width: min(1152px, 94%);
+        margin: auto;
+        padding: 22px 0 36px;
+      }
+      header,
+      .row,
+      .controls,
+      .brand,
+      .legend,
+      .picks,
+      .pricekey {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #cdd9d6;
+        padding-bottom: 16px;
+      }
+      .brand {
+        gap: 10px;
+        font-weight: 660;
+        letter-spacing: -0.3px;
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+      }
+      small,
+      .legend,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .mono,
+      output,
+      dd,
+      svg text {
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(27px, 3.3vw, 41px);
+        line-height: 1.18;
+        letter-spacing: -1.55px;
+        font-weight: 600;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.35px;
+        font-weight: 640;
+      }
+      h3 {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 550;
+      }
+      p {
+        color: var(--muted);
+      }
+      .intro {
+        padding: 25px 0 21px;
+        gap: 16px;
+      }
+      .intro p {
+        margin-top: 5px;
+        font-size: 14px;
+      }
+      .picks {
+        gap: 3px;
+        background: #e5ebe8;
+        border-radius: 10px;
+        padding: 4px;
+      }
+      button {
+        cursor: pointer;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 550;
+        border: 0;
+        border-radius: 7px;
+        padding: 9px 13px;
+      }
+      button:hover {
+        background: #d8e2df;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .picks button[aria-pressed="true"] {
+        background: #173e3c;
+        color: white;
+        box-shadow: 0 1px 2px #13292720;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-radius: 14px;
+        background: #173e3c;
+        color: white;
+        padding: 20px 0;
+        margin-bottom: 16px;
+      }
+      .metrics div {
+        padding: 0 24px;
+        border-right: 1px solid #ffffff36;
+      }
+      .metrics div:last-child {
+        border: 0;
+      }
+      .metrics dt {
+        font-size: 13px;
+        color: #c6e0d9;
+      }
+      .metrics dd {
+        font-size: clamp(20px, 2.3vw, 29px);
+        letter-spacing: -1px;
+        margin-top: 4px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2.15fr) minmax(290px, 1fr);
+        gap: 16px;
+      }
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      section,
+      aside {
+        padding: 21px 23px;
+      }
+      .legend {
+        gap: 14px;
+      }
+      .buy {
+        color: var(--teal);
+      }
+      .sell {
+        color: var(--brick);
+      }
+      .legend b {
+        font-size: 15px;
+      }
+      .plot {
+        width: 100%;
+        display: block;
+        touch-action: pan-y;
+        cursor: crosshair;
+        margin: 8px 0 0;
+      }
+      .plot + .row {
+        margin-top: 14px;
+      }
+      .plot text {
+        font-size: 11px;
+        fill: var(--muted);
+      }
+      .controls {
+        gap: 8px;
+        flex-wrap: nowrap;
+        background: var(--soft);
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin: 12px 0 6px;
+      }
+      .controls button {
+        padding: 3px 10px;
+        background: white;
+        border: 1px solid #c7d5d1;
+        font-size: 21px;
+        line-height: 26px;
+      }
+      .controls button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      input {
+        accent-color: var(--teal);
+        min-width: 30px;
+        width: 100%;
+        margin: 0 4px;
+      }
+      output {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .note {
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .divider {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+      .action {
+        font-size: 22px;
+        font-weight: 620;
+        letter-spacing: -0.55px;
+        margin: 9px 0 3px;
+      }
+      .tag {
+        display: inline-block;
+        border-radius: 6px;
+        padding: 4px 9px;
+        color: #225d55;
+        background: #e1f1eb;
+        font: 600 12px var(--mono);
+      }
+      .list div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 0;
+      }
+      .list dt {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .list dd {
+        font-size: 14px;
+        text-align: right;
+      }
+      #trade {
+        font-weight: 600;
+        font-size: 15px;
+        margin: 12px 0 3px;
+      }
+      .scores {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 6px 10px;
+        align-items: center;
+        margin: 12px 0 9px;
+        font-size: 13px;
+      }
+      .scores .num {
+        font: 12px var(--mono);
+        text-align: right;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 2px;
+        background:
+          linear-gradient(
+            90deg,
+            transparent 49.6%,
+            #b1c3c2 49.6%,
+            #b1c3c2 50.4%,
+            transparent 50.4%
+          ),
+          var(--soft);
+        position: relative;
+        overflow: hidden;
+      }
+      .bar i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #91aba6;
+      }
+      .active {
+        font-weight: 700;
+        color: var(--teal);
+      }
+      .active .bar i {
+        background: var(--teal);
+      }
+      .scores > div {
+        display: contents;
+      }
+      .fill {
+        margin-top: 10px;
+        padding: 12px;
+        background: #f0f5f3;
+        border-radius: 9px;
+        font-size: 13px;
+      }
+      #policyInfo {
+        min-height: 38px;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 550;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      footer {
+        padding: 17px 2px 0;
+      }
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .metrics div {
+          padding: 0 15px;
+        }
+        .list div {
+          padding: 4px 0;
+        }
+        #policyInfo {
+          min-height: 0;
+        }
+      }
+      @media (max-width: 540px) {
+        main {
+          width: 94%;
+          padding-top: 13px;
+        }
+        header {
+          gap: 6px;
+        }
+        .intro {
+          padding: 19px 1px 14px;
+        }
+        section,
+        aside {
+          padding: 15px 12px;
+        }
+        .picks {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .picks button {
+          padding: 9px 4px;
+          font-size: 13px;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px 0;
+          padding: 13px 0;
+        }
+        .metrics div:nth-child(2) {
+          border: 0;
+        }
+        .metrics dd {
+          margin-top: 0;
+        }
+        .row {
+          gap: 4px;
+        }
+        .controls {
+          padding: 9px 6px;
+          gap: 4px;
+        }
+        .legend {
+          gap: 10px;
+        }
+        .plot {
+          margin-top: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#173e3c" />
+            <path
+              d="M6 20h6v-6h6V9h8"
+              fill="none"
+              stroke="#a9e6cc"
+              stroke-width="2.5"
+            />
+            <circle cx="21.5" cy="21.5" r="3.2" fill="#f1b17c" /></svg
+          >Prediction market RL
+        </div>
+        <small class="mono" id="seed"></small>
+      </header>
+      <div class="intro row">
+        <div>
+          <h1>Episode explorer</h1>
+          <p>Compare policies on the same simulated YES contract.</p>
+        </div>
+        <div
+          class="picks"
+          id="policies"
+          role="group"
+          aria-label="Quoting policy"
+        ></div>
+      </div>
+      <dl class="metrics" aria-live="polite">
+        <div>
+          <dt>Net P&amp;L</dt>
+          <dd id="pnl"></dd>
+        </div>
+        <div>
+          <dt>Cumulative reward</dt>
+          <dd id="score"></dd>
+        </div>
+        <div>
+          <dt id="inventoryLabel">YES inventory</dt>
+          <dd id="position"></dd>
+        </div>
+        <div>
+          <dt>Fills so far</dt>
+          <dd id="count"></dd>
+        </div>
+      </dl>
+      <div class="grid">
+        <section class="panel" aria-label="Market path and results">
+          <div class="row">
+            <h2>YES price</h2>
+            <div class="legend">
+              <span>━ Midpoint</span><span class="buy"><b>●</b> Buy</span
+              ><span class="sell"><b>◆</b> Sell</span>
+            </div>
+          </div>
+          <svg
+            id="price"
+            class="plot"
+            height="235"
+            role="img"
+            aria-label="Midpoint path and policy fills in cents"
+          ></svg>
+          <div class="row">
+            <h2>Net P&amp;L</h2>
+            <div class="legend">
+              <span class="buy" id="selected"></span><span id="other"></span>
+            </div>
+          </div>
+          <svg
+            id="equity"
+            class="plot"
+            height="152"
+            role="img"
+            aria-label="Running profit in dollars against a reference policy"
+          ></svg>
+          <div class="row">
+            <h2>YES inventory</h2>
+            <small>Shares before settlement</small>
+          </div>
+          <svg
+            id="holdings"
+            class="plot"
+            height="128"
+            role="img"
+            aria-label="Signed YES inventory held after each fill"
+          ></svg>
+          <div class="controls">
+            <button id="previous" aria-label="Previous decision">‹</button>
+            <input type="range" id="step" min="1" aria-label="Decision" />
+            <button id="next" aria-label="Next decision">›</button>
+            <output id="counter" for="step"></output>
+          </div>
+          <p class="note" id="resolution"></p>
+        </section>
+        <aside class="panel" aria-label="Decision details">
+          <div class="row">
+            <span class="sub" id="stepTitle"></span
+            ><span class="tag" id="agent"></span>
+          </div>
+          <div class="action" id="action"></div>
+          <p class="note" id="policyInfo"></p>
+          <div class="fill">
+            <dl class="list">
+              <div>
+                <dt>Market bid / ask</dt>
+                <dd id="market"></dd>
+              </div>
+              <div>
+                <dt>Your bid / ask</dt>
+                <dd id="maker"></dd>
+              </div>
+            </dl>
+            <div id="trade"></div>
+            <p id="movement"></p>
+          </div>
+          <hr class="divider" />
+          <h2>Reward this step</h2>
+          <dl class="list">
+            <div>
+              <dt>Change in equity</dt>
+              <dd id="change"></dd>
+            </div>
+            <div>
+              <dt>Inventory penalty</dt>
+              <dd id="risk"></dd>
+            </div>
+            <div>
+              <dt>Step reward</dt>
+              <dd id="reward"></dd>
+            </div>
+          </dl>
+          <hr class="divider" />
+          <h2 id="scoreTitle"></h2>
+          <div id="scores" class="scores"></div>
+          <p class="note" id="explain"></p>
+        </aside>
+      </div>
+      <footer>
+        Simulated dollars · Orders expire after one step. The charts show the
+        recorded path. Each policy saw only the information available when it
+        quoted.
+      </footer>
+    </main>
+    <script type="application/json" id="episode">
+      __PMRL_DATA__
+    </script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const data = JSON.parse(el("episode").textContent);
+      const keys = Object.keys(data.policies);
+      const n = data.config.steps;
+      const policyName = {
+        idle: "Idle",
+        fixed: "Fixed",
+        inventory: "Inventory",
+        q: "Q-table",
+        dqn: "DQN",
+        ppo: "PPO",
+      };
+      const actionName = {
+        idle: "Stay out",
+        join: "Join both sides",
+        bid: "Bid only",
+        ask: "Ask only",
+        wide: "Widen both sides",
+        lean_sell: "Lean toward selling",
+        lean_buy: "Lean toward buying",
+      };
+      const strategy = {
+        idle: "Make no offers. With a flat starting position, this gives a zero-profit reference.",
+        fixed:
+          "Offer to buy at the best bid and sell at the best ask, subject to the inventory limit.",
+        inventory:
+          "Lean away from adding inventory. At a large position or near resolution, quote only to reduce exposure.",
+      };
+      const cents = (x) => (x === null ? "—" : +(x * 100).toFixed(4) + "¢");
+      const signed = (x) => (x > 0 ? "+" + x : x < 0 ? "−" + -x : "0");
+      const dollars = (x, places = 3) =>
+        (Math.abs(x) < 0.5 * 10 ** -places ? "" : x < 0 ? "−" : "+") +
+        "$" +
+        Math.abs(x).toFixed(places);
+      let name = keys.at(-1);
+      let index = Math.floor(0.57 * (n - 1));
+      const initial = data.policies[name].steps.findIndex(
+        (d, i) => i >= index && d.fills,
+      );
+      if (initial >= 0 && initial < n - 1) index = initial;
+      const text = (id, value) => (el(id).textContent = value);
+      text("seed", "SIMULATION   /   SEED " + data.seed);
+      el("step").max = n;
+      keys.forEach((k) => {
+        const btn = document.createElement("button");
+        btn.textContent = policyName[k];
+        btn.id = "pick-" + k;
+        btn.addEventListener("click", () => {
+          name = k;
+          update();
+        });
+        el("policies").appendChild(btn);
+      });
+      function plot(id, steps, reference) {
+        const svg = el(id),
+          price = id === "price",
+          width = svg.getBoundingClientRect().width;
+        if (width < 30) return;
+        const holdings = id === "holdings",
+          height = +svg.getAttribute("height"),
+          left = 53,
+          right = width - 12,
+          top = 12,
+          bottom = height - 24;
+        const x = (i) => left + (right - left) * (i / n);
+        const primary = price
+          ? [steps[0].observation.mid, ...steps.map((r) => r.mid)]
+          : [0, ...steps.map((r) => (holdings ? r.inventory : r.equity))];
+        const secondary = price
+          ? steps.filter((r) => r.fills).map((r) => r.fill_price)
+          : [0, ...reference.map((r) => r.equity)];
+        let lo = Infinity,
+          hi = -Infinity;
+        for (const v of [...primary, ...secondary]) {
+          lo = Math.min(lo, v);
+          hi = Math.max(hi, v);
+        }
+        const gap = Math.max(price ? 0.02 : 0.05, (hi - lo) * 0.09);
+        lo -= gap;
+        hi += gap;
+        if (price) {
+          lo = Math.max(0, lo);
+          hi = Math.min(1, hi);
+        }
+        const y = (v) => top + ((bottom - top) * (hi - v)) / (hi - lo);
+        const line = (points, color, stroke, dash = "") =>
+          '<polyline points="' +
+          points
+            .map((v, i) => x(i).toFixed(2) + "," + y(v).toFixed(2))
+            .join(" ") +
+          '" stroke="' +
+          color +
+          '" stroke-width="' +
+          stroke +
+          '" fill="none" stroke-linejoin="round" stroke-dasharray="' +
+          dash +
+          '"/>';
+        const labels = [];
+        if (holdings) {
+          lo = -data.config.max_inventory;
+          hi = data.config.max_inventory;
+        }
+        const count = holdings ? 2 : price ? 4 : 3;
+        for (let tick = 0; tick <= count; tick++) {
+          const v = lo + ((hi - lo) * tick) / count,
+            value = holdings
+              ? signed(v)
+              : price
+                ? (100 * v).toFixed(1) + "¢"
+                : (v < -0.005 ? "−" : "") + "$" + Math.abs(v).toFixed(2);
+          labels.push(
+            '<path d="M' +
+              left +
+              " " +
+              y(v) +
+              " H" +
+              right +
+              '" stroke="#e5eaea"/><text x="' +
+              (left - 7) +
+              '" y="' +
+              (y(v) + 4) +
+              '" text-anchor="end">' +
+              value +
+              "</text>",
+          );
+        }
+        const divisions = Math.min(n, width < 450 ? 4 : 6);
+        for (let i = 0; i <= divisions; i++) {
+          const step = Math.round((n * i) / divisions);
+          labels.push(
+            '<text x="' +
+              x(step) +
+              '" y="' +
+              (height - 5) +
+              '" text-anchor="middle">' +
+              step +
+              "</text>",
+          );
+        }
+        if (!price) {
+          labels.push(
+            '<path d="M' +
+              left +
+              " " +
+              y(0) +
+              " H" +
+              right +
+              '" stroke="#acbcb9" stroke-dasharray="2,3"/>',
+          );
+          if (!holdings) labels.push(line(secondary, "#849395", 1.6, "4,4"));
+        }
+        if (holdings) {
+          let path = "M" + x(0) + " " + y(0);
+          for (let i = 1; i <= n; i++)
+            path += " H" + x(i) + " V" + y(primary[i]);
+          labels.push(
+            '<path d="' +
+              path +
+              " V" +
+              y(0) +
+              " H" +
+              x(0) +
+              ' Z" fill="#e2eeed"/><path d="' +
+              path +
+              '" fill="none" stroke="#335e65" stroke-width="1.9"/>',
+          );
+        } else labels.push(line(primary, price ? "#284f68" : "#007b65", 2));
+        if (price)
+          steps.forEach((r, i) => {
+            if (!r.fills) return;
+            const cx = x(i + 1),
+              cy = y(r.fill_price),
+              size = i === index ? 5.5 : 3.6;
+            labels.push(
+              r.signed_quantity > 0
+                ? '<circle cx="' +
+                    cx +
+                    '" cy="' +
+                    cy +
+                    '" r="' +
+                    size +
+                    '" fill="#007461" stroke="white"/>'
+                : '<path d="M' +
+                    cx +
+                    " " +
+                    (cy - size - 1) +
+                    " l" +
+                    (size + 1) +
+                    " " +
+                    (size + 1) +
+                    " l-" +
+                    (size + 1) +
+                    " " +
+                    (size + 1) +
+                    " l-" +
+                    (size + 1) +
+                    " -" +
+                    (size + 1) +
+                    ' Z" fill="#be5129" stroke="white"/>',
+            );
+          });
+        const cursor = x(index + 1),
+          dot = y(primary[index + 1]);
+        labels.push(
+          '<path d="M' +
+            cursor +
+            " " +
+            top +
+            " V" +
+            bottom +
+            '" stroke="#183f3c" stroke-dasharray="3,3"/><circle cx="' +
+            cursor +
+            '" cy="' +
+            dot +
+            '" r="4" fill="white" stroke="#173e3c" stroke-width="2.2"/>',
+        );
+        svg.innerHTML = labels.join("");
+        svg.onclick = (e) =>
+          move(
+            Math.round(
+              ((e.clientX - svg.getBoundingClientRect().left - left) /
+                (right - left)) *
+                n,
+            ) - 1,
+          );
+      }
+      function refreshCharts() {
+        const versus = name === "fixed" ? "inventory" : "fixed";
+        text("selected", "━ " + policyName[name]);
+        text("other", "┄ " + policyName[versus]);
+        const series = data.policies[name].steps;
+        for (const id of ["price", "equity", "holdings"])
+          plot(id, series, data.policies[versus].steps);
+      }
+      function update() {
+        const policy = data.policies[name],
+          rows = policy.steps,
+          r = rows[index],
+          last = index === n - 1;
+        for (const key of keys)
+          el("pick-" + key).setAttribute("aria-pressed", key === name);
+        text("agent", policyName[name]);
+        text("stepTitle", "Decision " + (index + 1));
+        text("pnl", dollars(r.equity));
+        text("score", dollars(r.cumulative_reward, 4));
+        text(
+          "inventoryLabel",
+          last ? "YES before settlement" : "YES inventory",
+        );
+        text("position", signed(r.inventory));
+        text(
+          "count",
+          rows.slice(0, index + 1).reduce((s, v) => s + v.fills, 0),
+        );
+        el("step").value = index + 1;
+        el("previous").disabled = index === 0;
+        el("next").disabled = last;
+        text("counter", index + 1 + " / " + n);
+        text(
+          "resolution",
+          last
+            ? "Resolved " +
+                (data.outcome ? "YES" : "NO") +
+                ". Settlement changed equity by " +
+                dollars(r.settlement_change) +
+                ". The account is now flat."
+            : "Select a decision or use the arrow keys. The last step includes binary settlement.",
+        );
+        text("action", actionName[r.action]);
+        text(
+          "policyInfo",
+          "Before quoting, the agent held " +
+            signed(r.inventory_before) +
+            " YES. " +
+            (n - index) +
+            " decision" +
+            (last ? "" : "s") +
+            " remained.",
+        );
+        text("market", cents(r.bid) + " / " + cents(r.ask));
+        text("maker", cents(r.quote_bid) + " / " + cents(r.quote_ask));
+        text(
+          "trade",
+          !r.fills
+            ? r.quote_bid === null && r.quote_ask === null
+              ? "No active order"
+              : "No fill"
+            : (r.signed_quantity > 0 ? "Bought " : "Sold ") +
+                Math.abs(r.signed_quantity) +
+                " at " +
+                cents(r.fill_price),
+        );
+        text(
+          "movement",
+          "Midpoint " +
+            cents((r.bid + r.ask) / 2) +
+            " → " +
+            cents(r.mid) +
+            (last ? " → " + cents(data.outcome) : ""),
+        );
+        text(
+          "change",
+          dollars(r.equity - (index ? rows[index - 1].equity : 0), 4),
+        );
+        text("risk", dollars(-r.penalty, 4));
+        text("reward", dollars(r.reward, 4));
+        const holder = el("scores");
+        holder.replaceChildren();
+        if (r.scores) {
+          const limit = Math.max(1e-12, ...r.scores.map(Math.abs));
+          text(
+            "scoreTitle",
+            policy.score_kind === "q" ? "Estimated Q-values" : "Policy logits",
+          );
+          r.scores.forEach((v, i) => {
+            const wrap = document.createElement("div");
+            if (data.actions[i] === r.action) wrap.className = "active";
+            const label = document.createElement("span");
+            label.textContent = actionName[data.actions[i]];
+            const bar = document.createElement("div"),
+              fill = document.createElement("i");
+            bar.className = "bar";
+            fill.style.left = 50 * Math.min(1, 1 + v / limit) + "%";
+            fill.style.width = (50 * Math.abs(v)) / limit + "%";
+            bar.appendChild(fill);
+            const value = document.createElement("span");
+            value.className = "num";
+            value.textContent = v.toFixed(4);
+            wrap.append(label, bar, value);
+            holder.appendChild(wrap);
+          });
+          text(
+            "explain",
+            policy.score_kind === "q"
+              ? "The greedy policy picks the largest estimate of discounted future reward. Ties go to the first action."
+              : "The highest logit wins. These are relative action preferences, with no dollar units.",
+          );
+        } else {
+          text("scoreTitle", "Quoting rule");
+          text("explain", strategy[name]);
+        }
+        refreshCharts();
+      }
+      function move(i) {
+        index = Math.max(0, Math.min(n - 1, i));
+        update();
+      }
+      el("step").addEventListener("input", (e) =>
+        move(Number(e.target.value) - 1),
+      );
+      el("previous").onclick = () => move(index - 1);
+      el("next").onclick = () => move(index + 1);
+      document.addEventListener("keydown", (e) => {
+        if (e.target === el("step") || e.altKey || e.metaKey || e.ctrlKey)
+          return;
+        if (e.key === "ArrowRight") move(index + 1);
+        if (e.key === "ArrowLeft") move(index - 1);
+      });
+      new ResizeObserver(refreshCharts).observe(el("price"));
+      update();
+    </script>
+  </body>
+</html>

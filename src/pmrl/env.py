@@ -129,6 +129,10 @@ class MarketEnv(gym.Env[Observation, int]):
             "inventory": inventory,  # After fills and before any settlement.
             "fees": self.ledger.fees,
             "fills": int(quantity != 0),
+            "bid": book.bid,
+            "ask": book.ask,
+            "quote_bid": bid,
+            "quote_ask": ask,
             "signed_quantity": quantity,
             "fill_price": quote if quantity else None,
             "penalty": penalty,

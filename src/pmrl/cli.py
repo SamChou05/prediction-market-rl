@@ -55,6 +55,10 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument("--reference", choices=RULES, default="inventory")
         p.add_argument("--out", type=Path, help="new directory for summary and episode data")
 
+    inspect = sub.add_parser("inspect", help="export a self-contained episode explorer")
+    inspect.add_argument("--seed", type=int, default=1000000, help="scenario seed")
+    inspect.add_argument("--model", type=Path, help="add one learned policy to the three rules")
+    inspect.add_argument("--out", type=Path, required=True, help="new standalone HTML file")
     trace = sub.add_parser("trace", help="print a simulated episode, one JSON line per decision")
     search = sub.add_parser("discover", help="list public Polymarket YES token IDs")
     search.add_argument("--limit", type=int, default=10)
@@ -80,7 +84,7 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument(
             "--seed", type=int, default=314, help="random policy and trace scenario seed"
         )
-    for p in (demo, train, compare, trace, paper, historical):
+    for p in (demo, train, compare, trace, paper, historical, inspect):
         p.add_argument("--config", type=Path, help="JSON object of MarketConfig settings")
     return parser
 
@@ -149,7 +153,10 @@ def _compare(args):
             writer.writerow(first)
             writer.writerows(rows)
         if args.command == "demo":
+            from pmrl.page import export_episode
+
             fitted["q"].save(output / "q.json")
+            export_episode(output / "episode.html", config, args.start_seed, fitted["q"])
         print(f"Saved {output}")
 
 
@@ -166,6 +173,14 @@ def _run(args):
     if args.command == "discover":
         with httpx.Client(timeout=10) as client:
             print(_json([asdict(market) for market in discover(client, args.limit)]))
+        return
+    if args.command == "inspect":
+        from pmrl.page import export_episode
+
+        model = agents.load(args.model) if args.model else None
+        config = _config(args.config, [model] if model else [])
+        export_episode(args.out, config, args.seed, model)
+        print(f"Saved {args.out}")
         return
     if args.command != "record":
         model = agents.load(args.model) if args.model else None

@@ -162,3 +162,5 @@ size or inventory limits. It then filters for fresh observations on both ends,
 an unchanged tick and the source time of the following book. If the number of
 timely pairs changes but the number of qualifying price moves stays constant,
 similar fills across latencies give little evidence about faster execution.
+
+See the [completed two-market example](../results/field.md) for coverage, timing and hold-to-payout calculations.

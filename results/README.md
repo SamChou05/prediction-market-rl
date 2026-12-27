@@ -135,6 +135,9 @@ orders or that the returns are achievable.
 We repeated training with two different ways to reduce payout noise,
 then tested on new markets with actual binary settlement.
 
+[Two football markets](field.md) show how to handle an interrupted
+recording and reconcile an open position with a later verified payout.
+
 ## Audit trail
 
 - [Synthetic design](../experiments/protocol.md) and [reproduction commands](../docs/study-method.md).

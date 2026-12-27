@@ -214,3 +214,26 @@ def test_other_date_bounds_and_two_digit_hours(scorer, root):
             scorer.run(root, root / "bad", [hour], "2026-12-28")
     with pytest.raises(ValueError, match="date"):
         scorer.run(root, root / "bad", [10], "20261228")
+
+
+def test_supplement_reuses_coverage_and_keeps_primary_intact(scorer, root):
+    supplement = import_module("experiments.clock_check")
+    _tape(root, 10, payout=1, source_delay=1010)
+    _tape(root, 11, n=239)
+    primary = root / "main"
+    scorer.run(root, primary)
+    before = (primary / "summary.json").read_bytes()
+    alternative = root / "sensitivity.json"
+    adjusted = supplement.run(root, primary, alternative)
+    assert adjusted == json.loads(alternative.read_text())
+    assert adjusted["admitted"] == adjusted["resolved"] == 1
+    assert not any(g["mean_fills"] for g in json.loads(before)["groups"])
+    for group in adjusted["groups"]:
+        if group["rule"] in ("snapshot", "through"):
+            assert group["mean_fills"] == (0 if group["latency_ms"] == 500 else 1)
+    assert (primary / "summary.json").read_bytes() == before
+    with pytest.raises(FileExistsError):
+        supplement.run(root, primary, alternative)
+    (root / "10.outcome.json").write_text("{}")
+    with pytest.raises(ValueError, match="changed recording"):
+        supplement.run(root, primary, root / "changed.json")

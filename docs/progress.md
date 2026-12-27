@@ -29,3 +29,6 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 09:25 | Finished all five synthetic evaluation phases. | 307,000 policy episodes covering validation, default and three stress conditions. [Results and intervals](../results/README.md). |
 | 09:28 | Checked and documented the first reports. | Verified CSV and checkpoint fingerprints, chart rendering and aggregation by asset. The inventory rule led on mean reward. Idle led under high informed trading. |
 | 09:29 | Verified a pre-study WebSocket capture and restored the CI format check. | A 23-second near-expiry smoke test observed 80 prints and seven two-sided frames. The remaining 16 frames had incomplete books. The smoke test is excluded from the study. |
+| 10:05 | Completed the first planned five-minute capture. | 1,450 trades, 261 valid book frames and 259 contiguous intervals. Exchange stamps were later than local decision time on 249 books. |
+| 10:06 | Finished the 45 posterior-reward fits. | Started the innovation treatment on identical budgets and training seeds. |
+| 10:09 | Isolated an exploratory [clock sensitivity check](clock-sensitivity.md) from the registered analysis. | In the first session at 250 ms, fixed snapshot fills changed from 4 to 99. Trade-through fills stayed at 25. All 347 tests passed. |

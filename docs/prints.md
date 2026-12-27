@@ -151,3 +151,6 @@ skew and missing data can suppress apparent fills. The scenarios change
 future positions and decisions, so they need not give ordered profit bounds.
 Treat their differences as execution sensitivity. The [tests](../tests/test_prints.py)
 include fractional sizes, both sides filling, gaps and the activation boundary.
+
+See [the clock sensitivity exercise](clock-sensitivity.md) for a case in
+which a few milliseconds change the apparent fill count.

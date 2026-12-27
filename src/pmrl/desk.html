@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market desk · Paper research</title>
+<style>
+:root { color-scheme:light; --paper:#f2f5f3; --card:#fff; --ink:#162f32; --muted:#52696c;
+  --line:#d8e1de; --pine:#10483f; --green:#006951; --mint:#e0f3e9; --rust:#a54b26; --sand:#fcebe2 }
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+button,a,input,textarea{border-radius:8px;outline-offset:3px}
+button{background:var(--card);border:1px solid var(--line);cursor:pointer;padding:9px 14px;font-weight:600}
+button:hover:not(:disabled){background:var(--paper);border-color:#abc4bb}
+button:disabled{cursor:default;opacity:.55}
+button.primary,button.primary:hover:not(:disabled){background:var(--pine);color:#fff;border-color:var(--pine)}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:3px}
+input,textarea{width:100%;min-width:0;padding:10px 12px;background:#fff;border:1px solid #b9c9c5}
+input:focus,textarea:focus{outline:2px solid #278e72}
+textarea{resize:vertical;display:block;min-height:52px}
+[hidden]{display:none!important}
+.wrap {max-width:1370px;padding:0 32px;margin:auto}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.nav,.logo,.row,.actions,.choices,.search {display:flex;align-items:center;gap:10px}
+.row,.nav{justify-content:space-between;flex-wrap:wrap}
+.nav {min-height:74px;gap:28px}
+.logo{font-size:19px;letter-spacing:-.045em;font-weight:750;white-space:nowrap}
+.logo svg{background:var(--pine);border-radius:11px}
+nav{display:flex;align-items:center;gap:7px;margin-right:auto}
+nav button{border:0;color:var(--muted)}
+nav button[aria-pressed="true"]{background:var(--mint);color:var(--green)}
+.tag{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;font-weight:650;color:var(--green);background:var(--mint);border-radius:5px;padding:5px 9px}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.eyebrow{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.11em;color:var(--muted)}
+main{margin:25px 0 0}
+.grid{display:grid;grid-template-columns:minmax(235px,26%) minmax(0,1fr);align-items:start;gap:22px}
+aside,.panel{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:21px}
+aside{padding:17px 0 0;overflow:hidden}
+.rail{padding:0 17px 14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.35vw,34px);line-height:1.14;letter-spacing:-.04em;text-wrap:balance;margin:8px 0 11px;overflow-wrap:anywhere}
+h2{font-size:18px;line-height:1.24;letter-spacing:-.026em}
+h3{font-size:14px;letter-spacing:-.01em}
+small,.small{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}
+.search{gap:5px;margin:13px 0 11px}
+.search button{flex:0 0 43px;padding:10px 0;display:grid;place-items:center}
+.search input{font-size:14px}
+.plain{display:inline;padding:0;background:none;border:0;font-size:12px;color:var(--green)}
+#markets{max-height:calc(100vh - 276px);min-height:290px;overflow:auto;border-top:1px solid var(--line)}
+.pick{display:block;width:100%;font-weight:560;line-height:1.35;text-align:left;border-radius:0;border:0;border-bottom:1px solid #e7edeb;padding:14px 17px;overflow-wrap:anywhere}
+.pick small{display:block;font-weight:430;margin-top:5px}
+.pick[aria-pressed=true],.pick[aria-pressed=true]:hover{background:#e9f5ef;box-shadow:inset 4px 0 var(--green)}
+#main{min-width:0}
+#contract{padding:3px 2px 21px}
+.choices{background:#e2ebe7;padding:4px;border-radius:10px;gap:4px;min-width:0;max-width:100%}
+.choices button{border:0;background:none;padding:7px 20px;color:var(--muted);overflow-wrap:anywhere;flex:1 1 auto}
+.choices button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #0b332818}
+#status{font-size:12px;color:var(--muted)}
+#status.old,.caution{color:#934119}
+#freshen{font-size:13px;white-space:nowrap;padding:8px 11px}
+#swap{margin-top:15px}
+#rules{margin:0;padding:0;border:none;overflow-wrap:anywhere}
+#terms{white-space:pre-line;max-height:200px;overflow:auto;padding:12px 15px;background:#fff;border-radius:8px}
+#market-link{font-size:13px;font-weight:570}
+.split{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:17px;align-items:start}
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 12px}
+label{font-size:13px;font-weight:610}
+label input,label textarea{margin-top:6px;font-size:16px;font-weight:480}
+label textarea{font-size:14px}
+.hero{background:#113e38;color:#fff;border-radius:12px;margin:15px 0 16px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.hero small{display:block;color:#cce4de;font-size:12px}
+.hero strong{display:block;font-size:clamp(19px,1.9vw,28px);letter-spacing:-.04em;font-weight:650;overflow-wrap:anywhere}
+.hero .sub{grid-column:1/-1;border-top:1px solid #ffffff40;padding-top:11px}
+.hero .sub strong{font-size:17px}
+.hero #projected{color:#cefac8}
+#edge{grid-column:1/-1;margin-top:-5px}
+#compare{border-top:1px solid var(--line);padding-top:14px;margin-top:15px}
+#sizes{width:100%;border-collapse:collapse;font-size:13px;text-align:right;margin-top:5px}
+#sizes th{font-size:12px;color:var(--muted);font-weight:500}
+#sizes :is(th,td){padding:4px 6px}
+#sizes :is(th,td):first-child{text-align:left}
+#sizes tr.selected{background:#eef6f0}
+#sizes button{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.exit-check{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:14px}
+.exit-check button{font-size:13px;padding:6px 10px}
+.exit-check span{font-size:13px;color:var(--muted);flex:1 1 270px}
+#question,.pick small,#intent,.choices,.entry small,#status{overflow-wrap:anywhere}
+.costs .row{padding:6px 0;font-size:13px;color:var(--muted)}
+.costs .row strong{color:var(--ink);overflow-wrap:anywhere}
+.line{height:1px;background:var(--line);margin:11px 0}
+#save{width:100%;margin-top:13px;font-size:15px;min-height:44px}
+#save-msg{margin-top:8px;font-size:13px}
+.note{font-size:12px;color:var(--muted);margin-top:11px}
+#ask,#bid{font-size:23px;letter-spacing:-.04em}
+.sell{color:var(--rust)}
+.buy{color:var(--green)}
+#depth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:17px}
+.depth-row{margin:4px 0;position:relative;display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px;isolation:isolate;gap:4px;overflow-wrap:anywhere}
+.depth-row i{position:absolute;z-index:-1;inset:0 auto 0 0;background:var(--mint);border-radius:3px}
+.depth-row i.offer{background:var(--sand)}
+.side h3{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.side h3 span{float:right}
+#fill-info{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+#fill-info b{display:block;margin-bottom:4px}
+.info,details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--muted)}
+summary{font-weight:650;color:var(--green);cursor:pointer}
+details p{margin-top:9px}
+#message{padding:36px 20px;border:1px dashed #afc6b9;border-radius:15px;background:#f9fbfa}
+#message p{margin-bottom:16px}
+#summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+#summary section{padding:18px;background:white;border-radius:12px;border:1px solid var(--line)}
+#summary strong{display:block;font-size:24px;margin-top:4px;letter-spacing:-.035em}
+#history{display:grid;gap:12px;margin-top:14px}
+.entry{padding:18px;border:1px solid var(--line);background:#fff;border-radius:13px;overflow-wrap:anywhere}
+.entry h2{font-size:17px}
+.entry .facts{margin-top:12px;display:flex;flex-wrap:wrap;gap:12px 32px}
+.entry b{display:block}
+.entry p{margin-top:10px}
+#log-actions{flex-wrap:wrap}
+#resolve-msg{margin:11px 0}
+footer{max-width:105ch;padding:22px 0 30px;font-size:12px;color:var(--muted)}
+@media(max-width:1100px){
+ .wrap{padding:0 18px}.grid,.split{gap:13px}.panel{padding:16px}.hero{padding:14px}
+ #depth{gap:5px}.depth-row{font-size:11px;padding:6px 3px}
+}
+@media(max-width:960px){
+ .grid{grid-template-columns:225px minmax(0,1fr)}.split{grid-template-columns:1fr}
+ #depth{gap:19px}.depth-row{font-size:13px}.hero strong{font-size:24px}
+ #summary{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+ .wrap{padding:0 12px}.nav{gap:10px;padding:13px 0}nav{order:3;width:100%}
+ nav button{flex:1}.grid{grid-template-columns:1fr} main{margin:14px 0 0}
+ .rail{padding:0 12px 10px}aside{padding-top:12px}#markets{display:flex;min-height:0;max-height:160px;scroll-snap-type:x proximity}
+ .pick{min-width:215px;width:215px;flex:none;border-bottom:0;border-right:1px solid var(--line);padding:10px 12px;font-size:13px;scroll-snap-align:start}
+ .pick[aria-pressed=true]{box-shadow:inset 0 -3px var(--green)}
+ #contract{padding:8px 1px 14px}#swap{align-items:start} .choices button{padding:7px 14px}
+ .hero strong{font-size:21px}.input-grid{gap:9px}.input-grid label{font-size:12px}
+ #summary section{padding:12px}#summary strong{font-size:19px} .actions{flex-wrap:wrap}
+ .logo{font-size:17px}.tag{font-size:11px}#depth{gap:7px}.depth-row{font-size:12px}
+ .entry{padding:14px}
+}
+</style>
+<header><div class="wrap"><div class="nav">
+<div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M6 23h7v-6h7v-6h7" stroke="#97efcc" stroke-width="2.7" fill="none"/><circle cx="22" cy="23" r="3.3" fill="#ffbf91"/></svg>Market desk</div>
+<nav><button id="browse" aria-pressed="true">Markets</button><button id="journal" aria-pressed="false">Forecast journal</button></nav>
+<span class="tag">Paper only</span>
+</div></div></header>
+<div class="wrap"><main>
+<div id="explore" class="grid">
+<aside>
+<div class="rail">
+<div class="row"><h2>Polymarket</h2><button class="plain" id="top">Top volume</button></div>
+<form id="form" class="search">
+<input id="search" aria-label="Search markets by topic, ID or Polymarket event URL" type="search" placeholder="Topic, ID or event URL" maxlength="500">
+<button class="primary" aria-label="Search"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="10" cy="10" r="6.6"/><path d="M15 15l6 6"/></svg></button>
+</form>
+<p class="small" id="count" aria-live="polite"></p>
+</div>
+<div id="markets"></div>
+</aside>
+<div id="main">
+<div id="message"><p id="hint" role="status">Loading public markets…</p><button id="retry" hidden>Try again</button></div>
+<div id="market" hidden>
+<section id="contract">
+<div class="row"><span class="eyebrow" id="identifier"></span><a id="market-link" target="_blank" rel="noreferrer noopener">Market details ↗</a></div>
+<h1 id="question"></h1>
+<details id="rules"><summary id="deadline">Resolution rules</summary><p id="terms"></p></details>
+<div class="row" id="swap"><div class="choices" id="outcomes" aria-label="Choose an outcome"></div>
+<div class="actions"><span id="status" role="status"></span><button id="freshen">↻ Refresh</button></div></div>
+</section>
+<div class="split">
+<section class="panel">
+<div class="row"><h2>Paper estimate</h2><span class="small" id="minimum"></span></div>
+<div class="input-grid">
+<label>Shares<input type="number" id="shares" value="100" step="1" min="1" max="1000000" inputmode="numeric"></label>
+<label>Your probability (%)<input id="chance" type="number" placeholder="Optional" step="any" min="0" max="100" inputmode="decimal"></label>
+</div>
+<p id="intent" class="small"></p>
+<div class="hero">
+<div><small>Total entry cost</small><strong id="cost">—</strong></div><div><small>Break-even chance</small><strong id="break">—</strong></div>
+<div class="row sub"><span>Expected P&amp;L at payout</span><strong id="projected">—</strong></div>
+<small id="edge"></small>
+</div>
+<div class="costs">
+<div class="row"><span>Average buy price</span><strong id="vwap">—</strong></div>
+<div class="row"><span>Impact above best ask</span><strong id="impact">—</strong></div>
+<div class="row"><span>Estimated entry fee</span><strong id="fee">—</strong></div>
+<div class="row"><span>Immediate round-trip loss</span><strong id="roundtrip">—</strong></div>
+<div class="row"><span>Profit if it wins / loss if it loses</span><strong id="payout">—</strong></div>
+</div>
+<div class="line"></div>
+<label>Why this probability? <span class="small">Optional</span><textarea id="note" rows="2" maxlength="500" placeholder="What do you think the market is missing?"></textarea></label>
+<button id="save" class="primary" disabled>Log paper forecast</button>
+<p id="save-msg" role="status" class="muted"></p>
+<p class="note">Locks your first forecast for this market on this computer. No order is sent.</p>
+</section>
+<section class="panel">
+<div class="row"><h2>Order book</h2><span id="spread" class="small"></span></div>
+<div id="depth"><div class="side"><strong id="bid" class="buy">—</strong><h3>Bids<span>Shares</span></h3><div id="bids"></div></div>
+<div class="side"><strong id="ask" class="sell">—</strong><h3>Asks<span>Shares</span></h3><div id="asks"></div></div></div>
+<p class="small" id="asof"></p>
+<div id="fill-info"><b id="walk"></b><p class="small" id="exit"></p></div>
+<div id="compare">
+<h3>Compare sizes</h3>
+<table id="sizes" aria-label="Entry costs at different share sizes">
+<thead><tr><th>Shares</th><th>Entry cost</th><th>Break-even</th></tr></thead><tbody id="ladder"></tbody></table>
+</div>
+<details><summary>How to read this estimate</summary>
+<p>Buying uses the lowest asks first. An immediate exit uses the highest bids in the same snapshot. The shaded bars show shares at each displayed price. Estimates use the full book, including levels beyond the first seven.</p>
+<p>Break-even chance is your entry cost per share assuming a $1 win and $0 loss. Expected P&amp;L uses your probability and assumes holding until resolution. It is not a model prediction.</p>
+<p id="fees"></p>
+<p>Size can disappear before a trade. These estimates ignore queue changes, venue rounding, rebates, settlement delays and funding costs. <a href="https://docs.polymarket.com/trading/fees" target="_blank" rel="noreferrer">Fee method ↗</a></p></details>
+</section></div>
+</div>
+</div></div>
+<section id="log" hidden>
+<div class="row"><h1>Forecast journal</h1><div class="actions" id="log-actions"><a href="/forecasts.csv" id="export">Export CSV</a><button class="primary" id="resolve">Check outcomes</button></div></div>
+<p class="muted">Compare your probabilities with the midpoint at entry. A lower Brier score is better.</p>
+<div id="summary"></div>
+<p class="small" id="resolve-msg" role="status"></p>
+<div id="history"></div>
+<details><summary>How scoring works</summary><p>One forecast per market. Check outcomes reads up to twelve pending markets, oldest checks first. Only confirmed binary payouts with matching public records count. A postponed, disputed or nonbinary outcome can stay pending.</p>
+<p>Brier score averages the squared difference between the forecast probability and the outcome (1 or 0) across resolved forecasts. We score the midpoint of the same token at the same time. Markets count equally here. Paper P&amp;L sums hypothetical dollars across the share sizes you chose.</p>
+<p>Markets can be related, and you select which forecasts to record. Treat a small sample as a learning exercise.</p></details>
+</section>
+</main><footer>Public data from Polymarket · Snapshots refresh on request · Forecasts and notes stay local · Simulated execution only</footer></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const write = (id, value) => { $(id).textContent = value; };
+const press = (node, value) => node.setAttribute("aria-pressed", String(value));
+function el(tag, text = "", cls = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = cls;
+  return node;
+}
+const fmt = (n, digits=2) => n.toLocaleString("en-US", {maximumFractionDigits:digits});
+const pct = p => p == null ? "—" : fmt(p * 100, 3) + "%";
+const cents = p => p == null ? "—" : (p > 0 && p < .00001 ? "<0.001" : fmt(p * 100, 3)) + "¢";
+const volume = new Intl.NumberFormat("en-US", {notation:"compact", maximumFractionDigits:1});
+function cash(n, signed=false) {
+  if (n == null) return "—";
+  const amount = Math.abs(n);
+  const prefix = n < 0 ? "−" : n > 0 && signed ? "+" : "";
+  return prefix + (amount > 0 && amount < .005 ? "<$0.01" :
+    "$" + amount.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2}));
+}
+const stamp = value => new Date(value).toLocaleString(undefined, {dateStyle:"medium",timeStyle:"medium"});
+async function api(path, data) {
+  const options = data ? {method:"POST",headers:{"Content-Type":"application/json","X-PMRL":"desk"},
+                          body:JSON.stringify(data)} : {};
+  let response;
+  try { response = await fetch("/api/" + path, options); }
+  catch { throw new Error("Local desk unreachable. Restart the desk and reload this page."); }
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Could not read the response.");
+  return result;
+}
+
+// Never combine a market, quote or input from different requests.
+let generation = 0, revision = 0, timer, snapshot = null, offer = null;
+let saving = false, savedIds = new Set(), saveError = "";
+function clearQuote() {
+  ++revision;
+  offer = null;
+  saveError = "";
+  clearTimeout(timer);
+  $("save").disabled = true;
+  for (const id of ["cost","break","projected","vwap","impact","fee","roundtrip","payout"]) write(id, "—");
+  for (const id of ["walk","exit","save-msg","edge"]) write(id, "");
+}
+function message(text, retry) {
+  snapshot = null;
+  clearQuote();
+  $("market").hidden = true;
+  $("message").hidden = false;
+  write("hint", text);
+  $("retry").hidden = !retry;
+  $("retry").onclick = retry || null;
+}
+async function search(term) {
+  const version = ++generation;
+  message("Finding active markets…");
+  $("markets").replaceChildren();
+  write("count","Searching…");
+  try {
+    const rows = await api("markets?q=" + encodeURIComponent(term));
+    if (version !== generation) return;
+    write("count", rows.length + (rows.length === 1 ? " market" : " markets") + " · By 24h volume");
+    if (!rows.length) {
+      message("No active two-outcome market found. Try a shorter topic or paste a Polymarket event URL.");
+      return;
+    }
+    for (const m of rows) {
+      const btn = el("button", m.question, "pick");
+      btn.dataset.id = m.id;
+      btn.append(el("small", "$" + volume.format(m.volume) + " volume · " + m.outcomes.join(" / ")));
+      btn.onclick = () => select(m, 0);
+      $("markets").append(btn);
+    }
+    $("markets").scrollTo(0,0);
+    select(rows[0], 0);
+  } catch (err) {
+    if (version !== generation) return;
+    write("count", "Search unavailable");
+    message(err.message, () => search(term));
+  }
+}
+$("form").onsubmit = e => {e.preventDefault(); search($("search").value.trim());};
+$("top").onclick = () => { $("search").value = ""; search(""); };
+
+let selected = "";
+async function select(m, index) {
+  const version = ++generation;
+  const key = m.condition_id + "/" + m.tokens[index];
+  if (key !== selected) {
+    $("rules").open = false;
+    $("chance").value = "";
+    $("note").value = "";
+  }
+  selected = key;
+  for (const btn of $("markets").children) press(btn, btn.dataset.id === m.id);
+  message("Reading depth for " + m.outcomes[index] + "…");
+  try {
+    const result = await api("book?id=" + encodeURIComponent(m.id) + "&index=" + index);
+    if (version !== generation) return;
+    if (key !== result.market.condition_id + "/" + result.book.token_id)
+      throw new Error("This outcome changed. Search for the market again.");
+    snapshot = result;
+    const {market, book} = result;
+    write("identifier", "Market " + market.id + "  ·  $" + volume.format(market.volume) + " volume in 24h");
+    write("question", market.question);
+    write("terms",market.rules || "Review the market details for exact settlement criteria.");
+    const date = Date.parse(market.end_date);
+    write("deadline","Resolution rules" + (Number.isFinite(date) ? " · Listed end " + stamp(date) : ""));
+    $("market-link").hidden = !market.url;
+    $("market-link").href = market.url;
+    $("outcomes").replaceChildren(...market.outcomes.map((label,i) => {
+      const btn = el("button",label);
+      press(btn,i === index);
+      btn.onclick = () => {if (i !== index) select(market,i);};
+      return btn;
+    }));
+    $("freshen").onclick = () => select(market,index);
+    write("minimum", "Min. " + fmt(book.min_size) + " shares");
+    const bid = book.bids[0]?.[0], ask = book.asks[0]?.[0];
+    const both = bid != null && ask != null;
+    write("intent","Buy “" + market.outcomes[index] + "” · Midpoint " + (both ? pct((bid+ask)/2) : "unavailable"));
+    write("bid",cents(bid));
+    write("ask",cents(ask));
+    write("spread",both ? cents(ask-bid) + " spread" : "One-sided book");
+    write("fees", market.fee_rate == null ? "Fee schedule unavailable. Total costs are hidden." :
+      market.fee_rate === 0 ? "The market lists no taker fee." :
+      "Each price level adds a fee of shares × " + pct(market.fee_rate) + " × price × (1 − price), using price in dollars.");
+    write("asof", "Book time " + stamp(book.source_ms) + " · Tick " + cents(book.tick));
+    depth(book);
+    $("ladder").replaceChildren(...result.ladder.map(example => {
+      const tr = el("tr");
+      tr.dataset.shares = example.shares;
+      const cell = el("td");
+      const btn = el("button",fmt(example.shares),"plain");
+      btn.setAttribute("aria-label","Estimate " + fmt(example.shares) + " shares");
+      btn.onclick = () => { $("shares").value = example.shares; update(0); };
+      cell.append(btn);
+      const limited = example.filled < example.shares;
+      tr.append(cell,el("td",limited ? fmt(example.filled) + " available" : cash(example.cost)),
+                el("td",pct(example.breakeven)));
+      return tr;
+    }));
+    $("compare").hidden = !result.ladder.length;
+    $("message").hidden = true;
+    $("market").hidden = false;
+    update(0);
+  } catch (err) {
+    if (version === generation) message(err.message, () => select(m,index));
+  }
+}
+function depth(book) {
+  const sides = ["bids","asks"];
+  const largest = Math.max(1,...sides.flatMap(side => book[side].slice(0,7).map(x => x[1])));
+  for (const side of sides) {
+    const rows = book[side].slice(0,7).map(([price,size]) => {
+      const row = el("div","","depth-row");
+      const bar = el("i","",side === "asks" ? "offer" : "");
+      bar.style.width = (size * 100 / largest) + "%";
+      row.append(bar,el("span",cents(price)),el("span",fmt(size)));
+      return row;
+    });
+    $(side).replaceChildren(...(rows.length ? rows : [el("p","No " + side,"small")]));
+  }
+}
+function renderQuote(q) {
+  const {buy,sell,shares} = q;
+  write("cost", cash(buy.cash));
+  write("break", pct(q.breakeven));
+  write("projected", cash(q.expected_pnl,true));
+  if (q.breakeven != null && q.probability != null) {
+    const gap = (q.probability - q.breakeven) * 100;
+    write("edge", Math.abs(gap) < .0005 ? "Your estimate is at break-even." :
+      "Your estimate is " + fmt(Math.abs(gap),3) + " percentage points " +
+      (gap > 0 ? "above" : "below") + " break-even.");
+  } else if (q.breakeven != null) write("edge","Enter your probability to estimate expected P&L.");
+  $("projected").style.color = q.expected_pnl < 0 ? "#ffc3a0" : "";
+  write("vwap", cents(buy.complete ? buy.vwap : null));
+  write("impact", cents(buy.complete ? buy.impact : null));
+  write("fee", cash(buy.complete ? buy.fee : null));
+  write("roundtrip", cash(q.roundtrip_loss));
+  write("payout", buy.cash == null ? "—" : cash(shares - buy.cash,true) + " / " + cash(-buy.cash));
+  if (shares < q.minimum) {
+    write("walk", "Below the market minimum");
+    return;
+  }
+  write("walk", buy.complete ?
+    fmt(shares) + " shares across " + buy.levels + (buy.levels === 1 ? " ask" : " asks") + " · Last price " + cents(buy.worst) :
+    "Only " + fmt(buy.filled) + " of " + fmt(shares) + " shares offered");
+  write("exit", !sell.complete ? "Only " + fmt(sell.filled) + " shares bid. A full immediate exit is unavailable." :
+    "Selling " + fmt(shares) + " shares into bids averages " + cents(sell.vwap) +
+    (sell.cash === null ? " before fees." : " and returns " + cash(sell.cash) + " after fees."));
+}
+function clock() {
+  if (!snapshot) return;
+  const now = Date.now();
+  const old = offer ? now >= offer.expires : now >= Math.min(snapshot.book.source_ms + 60000, snapshot.book.received_ms + 30000);
+  const seconds = Math.max(0, Math.floor((now - snapshot.book.source_ms)/1000));
+  const status = old ? "Expired · Refresh to log" : "Book age " + (seconds < 1 ? "<1" : seconds) + "s";
+  if ($("status").textContent !== status) write("status",status);
+  $("status").classList.toggle("old",old);
+  if (!offer) return;
+  const reason = saveError || (savedIds.has(snapshot.market.id) ? "This market is already in your journal." :
+    old ? "Refresh the book to update your estimate." : offer.q.reason);
+  $("save").disabled = saving || !!reason;
+  const msg = saving ? "Saving locally…" : reason;
+  if ($("save-msg").textContent !== msg) write("save-msg",msg);
+  $("save-msg").className = reason && (saveError || old || offer.q.probability !== null || offer.q.buy.cash === null) ? "caution" : "muted";
+}
+setInterval(clock,500);
+function update(delay) {
+  clearQuote();
+  if (!snapshot) return;
+  clock();
+  const shares = $("shares").valueAsNumber, input = $("chance");
+  for (const tr of $("ladder").children) tr.classList.toggle("selected",Number(tr.dataset.shares) === shares);
+  const probability = input.value === "" ? null : input.valueAsNumber / 100;
+  if (!Number.isInteger(shares) || shares < 1 || shares > 1000000) {
+    write("save-msg","Enter 1 to 1,000,000 whole shares.");
+    return;
+  }
+  if (!input.validity.valid) {
+    write("save-msg","Enter a probability between 0 and 100%.");
+    return;
+  }
+  const body = {ticket:snapshot.ticket, shares, probability};
+  const version = revision;
+  timer = setTimeout(async () => {
+    try {
+      const start = Date.now();
+      const q = await api("quote",body);
+      if (version !== revision) return;
+      offer = {q,body,expires:start + q.remaining_ms};
+      renderQuote(q);
+      clock();
+    } catch (err) {
+      if (version === revision) write("save-msg",err.message);
+    }
+  },delay);
+}
+for (const id of ["shares","chance"]) $(id).oninput = () => update(130);
+
+let logVersion = 0, checking = false;
+function tab(log) {
+  $("log").hidden = !log;
+  $("explore").hidden = log;
+  press($("browse"),!log);
+  press($("journal"),log);
+  window.scrollTo(0,0);
+}
+function fact(label,value,tag="div") {
+  const node = el(tag);
+  node.append(el("small",label),el(tag === "section" ? "strong" : "b",value));
+  return node;
+}
+const brier = x => x == null ? "—" : x.toFixed(4);
+function entry(row) {
+  const card = el("article","","entry");
+  const top = el("div","","row");
+  const pending = row.result === null;
+  top.append(el("h2",row.question),
+             el("span",pending ? "Pending" : row.result ? "Won" : "Lost",pending ? "muted" : row.result ? "buy" : "sell"));
+  const time = el("small", stamp(row.saved_utc) + " · Market " + row.market_id);
+  if (row.url) {
+    const link = el("a","Market details ↗");
+    link.href = row.url;
+    link.target = "_blank";
+    link.rel = "noreferrer noopener";
+    time.append(" · ",link);
+  }
+  const facts = el("div","","facts");
+  facts.append(fact("Position",fmt(row.shares) + " × " + row.outcome),
+               fact("You / midpoint",pct(row.probability) + " / " + pct(row.midpoint)),
+               fact("Break-even",pct(row.breakeven)),fact("Paid incl. fees",cash(row.cost)),
+               fact("Expected P&L",cash(row.expected_pnl,true)),fact("Final P&L",cash(row.pnl,true)));
+  if (!pending) facts.append(fact("Brier · you / midpoint",brier(row.brier) + " / " + brier(row.mid_brier)));
+  card.append(top,time,facts);
+  if (row.note) card.append(el("p",row.note));
+  if (pending) {
+    const check = el("div","","exit-check");
+    const button = el("button","Estimate exit");
+    const label = el("span","See what the current bids would pay. Your forecast stays open.");
+    label.setAttribute("role","status");
+    button.onclick = async () => {
+      button.disabled = true;
+      label.textContent = "Reading current bids…";
+      try {
+        const mark = await api("mark",{market_id:row.market_id});
+        label.textContent = cash(mark.proceeds) + " after fees · " + cash(mark.pnl,true) +
+          " vs entry · Midpoint " + pct(mark.midpoint) + " · " + stamp(mark.book_ms);
+      } catch (err) { label.textContent = "Exit unavailable. " + err.message; }
+      finally { button.disabled = false; }
+    };
+    check.append(button,label);
+    card.append(check);
+  }
+  if (row.checked_ms) card.append(el("p","Checked " + stamp(row.checked_ms),"small"));
+  return card;
+}
+function journal(report,notice="") {
+  savedIds = new Set(report.items.map(r => r.market_id));
+  $("summary").replaceChildren(
+    fact("Open · paper cost",report.open + " · " + cash(report.open_cost),"section"),
+    fact("Settled P&L · " + report.settled + " scored",cash(report.pnl,true),"section"),
+    fact("Your Brier score",brier(report.brier),"section"),
+    fact("Midpoint Brier score",brier(report.mid_brier),"section"));
+  $("resolve").disabled = checking || !report.open;
+  $("export").hidden = !report.items.length;
+  write("resolve-msg",notice);
+  $("history").replaceChildren(...report.items.map(entry));
+  if (!report.items.length) {
+    const box = el("div","","entry");
+    const btn = el("button","Find a market");
+    btn.onclick = () => tab(false);
+    box.append(el("h2","Log your first probability"),el("p","Pick an outcome, estimate its chance and add a short reason. Your forecast and the market midpoint will be scored on the same outcome."),el("br"),btn);
+    $("history").append(box);
+  }
+  clock();
+}
+$("browse").onclick = () => tab(false);
+$("journal").onclick = async () => {
+  tab(true);
+  if (checking) return;
+  const version = ++logVersion;
+  $("resolve").disabled = true;
+  $("export").hidden = true;
+  write("resolve-msg","Opening your local journal…");
+  try {
+    const report = await api("journal");
+    if (version === logVersion) journal(report);
+  } catch (err) { if (version === logVersion) write("resolve-msg",err.message); }
+};
+$("save").onclick = async () => {
+  clock();
+  if ($("save").disabled || !offer) return;
+  saving = true;
+  clock();
+  const version = revision;
+  try {
+    const report = await api("save",{...offer.body,note:$("note").value});
+    ++logVersion;
+    journal(report,"Paper forecast saved on this computer. Check outcomes after resolution.");
+    if (version === revision) tab(true);
+  } catch (err) {
+    if (version === revision) saveError = err.message;
+  } finally { saving = false; clock(); }
+};
+$("resolve").onclick = async () => {
+  if (checking) return;
+  checking = true;
+  ++logVersion;
+  $("resolve").disabled = true;
+  write("resolve-msg","Checking pending markets against both public sources…");
+  try {
+    const {report,checked,confirmed,errors} = await api("resolve",{});
+    checking = false;
+    journal(report,"Checked " + checked + " · Newly settled " + confirmed +
+        (errors.length ? " · Could not verify market IDs " + errors.join(", ") + ". Try again later." : ""));
+  } catch (err) {
+    checking = false;
+    $("resolve").disabled = false;
+    write("resolve-msg",err.message);
+  }
+};
+search("");
+</script>
+</html>

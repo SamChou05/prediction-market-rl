@@ -8,6 +8,23 @@ A YES share settles at $1 or $0. Buying at 48¢ and selling at 52¢ earns 4¢
 before fees. The hard part is what happens when only one order fills. That
 trade-off drives the entire lab.
 
+## Try a real market
+
+Open the [local paper desk](docs/desk.md) with [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv run --locked pmrl desk --open
+```
+
+Search Polymarket, choose an outcome and type your own probability. Compare
+entry costs across share sizes, including fees and price impact. Save a
+forecast locally, estimate the value of selling into current bids and score
+your prediction against the original midpoint after settlement. No account
+or orders are involved. On macOS, double-click **Open Market Desk.command**
+to reopen it.
+
+[See why a 52% forecast can lose money at a 49% midpoint](docs/desk.md#a-52-forecast-can-have-negative-expected-profit).
+
 ## Start here
 
 Use [uv](https://docs.astral.sh/uv/) from the repository root. The first

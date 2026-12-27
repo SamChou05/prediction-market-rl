@@ -5,6 +5,15 @@ environment or `uv sync --locked --extra deep` for neural training. Activate
 with `source .venv/bin/activate`. The examples below use the activated shell.
 Each command accepts `--help`. Use a fresh output name each time.
 
+## Price a paper position
+
+```bash
+pmrl desk --open
+```
+
+See the [paper desk walkthrough](desk.md) for public data, local storage,
+pricing and forecast scoring. Use the same journal on later visits.
+
 ## Learn on a laptop
 
 ```bash

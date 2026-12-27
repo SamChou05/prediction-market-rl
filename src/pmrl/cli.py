@@ -33,6 +33,12 @@ def _positive(value: str) -> int:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pmrl", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    desk = sub.add_parser("desk", help="open the local Polymarket cost and forecast desk")
+    desk.add_argument(
+        "--port", type=int, default=8765, help="loopback port, or 0 for an available port"
+    )
+    desk.add_argument("--journal", type=Path, default=Path("runs/desk/forecasts.sqlite3"))
+    desk.add_argument("--open", action="store_true", help="open your default browser")
     demo = sub.add_parser("demo", help="train a small Q-table and compare it with four rules")
     demo.add_argument("--steps", type=_positive, default=16384, help="training transitions")
     demo.add_argument("--seed", type=int, default=11, help="training seed")
@@ -174,6 +180,10 @@ def _compare(args):
 
 
 def _run(args):
+    if args.command == "desk":
+        from pmrl.desk import serve
+
+        return serve(args.journal, args.port, args.open)
     if args.command in {"demo", "evaluate"}:
         return _compare(args)
     if args.command == "train":

@@ -16,3 +16,6 @@ models/
 data/*
 !data/examples/
 *.log
+*.sqlite3
+*.sqlite3-*
+paper-forecasts*.csv

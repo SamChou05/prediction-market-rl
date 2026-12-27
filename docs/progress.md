@@ -85,3 +85,17 @@ the public archive and original recordings. Another machine or a new market
 recording may yield different results. The [study guide](study-method.md)
 explains the data checks, and the [first hour](learn/first-hour.md) gives a
 short route through the experiments without waiting for neural training.
+
+## Follow-up on December 27, 2026
+
+At 20:08 UTC the [local paper desk](desk.md) passed 205 focused tests
+and the full suite passed 593 with all optional packages installed. The
+desk uses a personal probability and displayed bids and asks. It makes
+no change to the pre-registered RL comparisons above.
+
+A separate test journal verified discovery, outcome switching, a multi-level
+buy estimate, saving and reopening a forecast, an early exit estimate, a
+pending resolution check and CSV export using public data. The browser
+layout was checked at widths from 320 to 1,366 pixels. A fictional weather
+contract verified expiration, refresh, a confirmed payout and both Brier
+scores. Test entries were isolated from the default journal.

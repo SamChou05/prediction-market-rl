@@ -42,12 +42,12 @@ include settlement. Find the matching branch in
 
 Try the following question. Does charging half a cent for every filled share
 change how much money a frozen strategy makes? Predict the difference before
-running the commands in your activated environment.
+running the commands from the project root.
 
 ```bash
 echo '{"fee": 0.005}' > runs/fee.json
-pmrl evaluate --model runs/lesson/q.json --episodes 300 --out runs/free
-pmrl evaluate --model runs/lesson/q.json --episodes 300 --config runs/fee.json --out runs/paid
+uv run --locked pmrl evaluate --model runs/lesson/q.json --episodes 300 --out runs/free
+uv run --locked pmrl evaluate --model runs/lesson/q.json --episodes 300 --config runs/fee.json --out runs/paid
 ```
 
 <details>

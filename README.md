@@ -53,7 +53,10 @@ See the [study protocol](experiments/protocol.md), [research log](docs/progress.
 and [data sources](docs/data-research.md).
 
 For a deeper execution study, [record trades alongside quotes](docs/stream.md),
-then [compare assumptions about queue priority](docs/prints.md).
+then [compare assumptions about queue priority](docs/prints.md). The [eight-session
+report](results/stream.md) shows what changed when we varied latency and queue
+position. [Two football recordings](results/field.md) illustrate why a last
+observed price and a verified payout can tell different stories.
 
 ## What the experiments found
 

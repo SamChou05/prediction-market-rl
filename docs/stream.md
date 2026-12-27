@@ -162,3 +162,6 @@ before interpreting `sessions.csv`. A valid attempt needs a completed
 `--date` selects the registered date and limits the experiment to the
 registered hours. The [worked print example](prints.md) explains how
 volume ahead of a quote changes the fill count.
+
+The [completed comparison](../results/stream.md) reports every planned
+attempt, the four sessions that qualified and the separate clock sensitivity.

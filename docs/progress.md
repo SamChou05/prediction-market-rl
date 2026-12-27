@@ -55,3 +55,6 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 15:19 | Chelsea stopped after five successive unusable books. | Last two-sided snapshot at 15:18:33 UTC. Saved 4,562 observations. Both five-second recorders ended at their configured error limit. |
 | 16:05 | Completed the seventh scheduled Bitcoin recording. | 1,912 trades and 215 valid books. Sparse. Payout verified at 16:15 UTC. |
 | 16:17 | Matched both football payouts and checked all six timing scenarios. | [Two interrupted recordings](../results/field.md) contained 7,651 two-sided observations. The last mark and hypothetical hold to payout differed by $1.485 for the fixed Hearts account. |
+| 17:05 | Completed the eighth five-minute recording. | 2,689 prints and 265 valid book observations. Verified the eighth payout at 17:15. All collectors stopped. |
+| 17:16 | Scored the [prospective comparison](../results/stream.md) and separate clock sensitivity. | 12,099 prints across eight sessions. Four met the two-sided coverage threshold. All 60 primary combinations had negative average paper P&L on those four. |
+| 17:17 | Began a clean reproduction of the first study from GitHub. | One CPU worker, fresh training for all 45 jobs. Compare checkpoint and episode fingerprints, including the historical replay. |

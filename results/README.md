@@ -138,6 +138,10 @@ then tested on new markets with actual binary settlement.
 [Two football markets](field.md) show how to handle an interrupted
 recording and reconcile an open position with a later verified payout.
 
+[Eight scheduled Bitcoin sessions](stream.md) compare price crosses with
+actual public trade prints. Four met the observation threshold. The report
+keeps the original and exploratory clock assumptions separate.
+
 ## Audit trail
 
 - [Synthetic design](../experiments/protocol.md) and [reproduction commands](../docs/study-method.md).

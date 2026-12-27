@@ -169,7 +169,8 @@ def _run(args):
         return
     if args.command != "record":
         model = agents.load(args.model) if args.model else None
-        policy = model or agents.baseline(args.policy, args.seed)
+        policy_seed = 314 if args.command == "trace" else args.seed
+        policy = model or agents.baseline(args.policy, policy_seed)
         config = _config(args.config, [model] if model else [])
     if args.command == "trace":
         with MarketEnv(config) as env:
@@ -220,6 +221,12 @@ def _run(args):
                 "seed": args.seed,
             }
         )
+        if result["decisions_past_horizon"]:
+            print(
+                f"Warning: {result['decisions_past_horizon']} of {result['decisions']} decisions "
+                "used zero time left. Set steps in --config to the planned session horizon.",
+                file=sys.stderr,
+            )
         print(_json(result))
 
 

@@ -103,3 +103,29 @@ def test_no_retries_for_denied_access():
     with httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(403))) as client:
         with pytest.raises(httpx.HTTPStatusError):
             list(poll(client, "123", count=2))
+
+
+def test_skipped_sample_cancels_quotes_after_recording(tmp_path, monkeypatch):
+    from pmrl.agents import baseline
+    from pmrl.replay import read_books, replay
+    from pmrl.spec import MarketConfig
+
+    # The later ask would cross the earlier bid if the missing row were silently ignored.
+    lower = {
+        **RAW,
+        "timestamp": str(TIME + 10_000),
+        "bids": [{"price": "0.40", "size": "7"}],
+        "asks": [{"price": "0.45", "size": "7"}],
+    }
+    data = iter([RAW, {**RAW, "asks": []}, lower])
+    times = iter([(TIME + x) * 1_000_000 for x in (100, 5100, 10100)])
+    monkeypatch.setattr("pmrl.public.time.sleep", lambda _: None)
+    monkeypatch.setattr("pmrl.public.time.time_ns", lambda: next(times))
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=next(data)))
+    ) as c:
+        path = tmp_path / "demo.jsonl"
+        books = list(record(poll(c, "123", count=3), path))
+    assert len(books) == 2 and books[1].gap_before
+    result = replay(read_books(path), baseline("fixed"), MarketConfig())
+    assert result["gaps"] == 1 and result["fills"] == 0

@@ -152,3 +152,17 @@ An all-stale stream generates no decisions. Its zero P&L provides no evidence
 about strategy quality. For historical comparisons, run each policy on the
 same held-out tapes and report the number of usable observations alongside
 profits and inventory risk.
+
+### Choose the horizon before running
+
+A session uses the configured number of steps. After that many snapshots
+the time-left feature stays at zero. Check `decisions_past_horizon` in the
+summary. For a five-minute market sampled each second, use 300 steps, even
+when some observations are missing. Time here counts samples. It does not
+reconstruct a wall-clock expiry. The [BTC example](history.md) supplies a
+configuration for that session.
+
+`gap_before` is set after a skipped public request or unusable book. The next
+good row starts fresh and cannot fill the earlier quote. For a tape collected
+every five seconds, `--max-gap-ms 8000` provides a second safeguard against
+unobserved intervals. Account for network delays when setting the threshold.

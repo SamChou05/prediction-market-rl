@@ -32,6 +32,8 @@ def validate_snapshot(book: BookSnapshot) -> None:
     """Check a single observation. Sequence and freshness checks happen at replay time."""
     if not isinstance(book.token_id, str) or not book.token_id.strip():
         raise ValueError("token_id must be a nonempty string")
+    if type(book.gap_before) is not bool:
+        raise ValueError("gap_before must be a boolean")
     if not _nonnegative_integer(book.timestamp_ms):
         raise ValueError("timestamp_ms must be a nonnegative integer")
     if book.source_ms is not None and (
@@ -153,7 +155,9 @@ class ReplayEngine:
         previous = self._previous
         _validate_sequence(previous, book)
 
-        gap = previous is not None and book.timestamp_ms - previous.timestamp_ms > self.max_gap_ms
+        gap = previous is not None and (
+            book.gap_before or book.timestamp_ms - previous.timestamp_ms > self.max_gap_ms
+        )
         tick_change = previous is not None and book.tick_size != previous.tick_size
         stale = book.source_ms is not None and (
             book.timestamp_ms - book.source_ms > self.max_age_ms
@@ -211,6 +215,7 @@ class ReplayEngine:
             action = Action(self.policy.act(state))
             self._quote = quotes(action, book, self.ledger.inventory, self.config)
             self._counts["decisions"] += 1
+            self._counts["decisions_past_horizon"] += int(left == 0)
             self._counts["quotes"] += sum(p is not None for p in self._quote)
 
         self._previous = book
@@ -261,6 +266,7 @@ class ReplayEngine:
             "last_timestamp_ms": self._previous.timestamp_ms,
             "snapshots": counts["snapshots"],
             "decisions": counts["decisions"],
+            "decisions_past_horizon": counts["decisions_past_horizon"],
             "quotes": counts["quotes"],
             "fills": counts["fill"],
             "buy_fills": counts["buy_fills"],

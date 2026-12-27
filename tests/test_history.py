@@ -103,7 +103,7 @@ def test_offline_prepare_and_replay(tmp_path, monkeypatch):
     path = tmp_path / "10-yes-001.jsonl"
     books = list(read_books(path))
     assert [json.loads(line) for line in path.read_bytes().splitlines()] == [
-        asdict(b) for b in books
+        {k: v for k, v in asdict(b).items() if k != "gap_before"} for b in books
     ]
     result = replay(books, baseline("idle"), MarketConfig())
     assert result["snapshots"] == 2 and result["settlement"] is None

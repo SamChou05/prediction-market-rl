@@ -48,3 +48,8 @@ max_age_ms=60000, on_step=None)` consumes an iterable in arrival order, returns 
 dict and can emit one dict per event. `read_books(path)` reads JSONL.
 Time left is the fraction of an explicitly chosen session horizon. It need not coincide
 with event expiration. Without a verified outcome, the final position is marked.
+
+Recorders set the optional `gap_before` flag on the next valid snapshot after
+a failed request or an invalid book. The replay engine cancels resting quotes
+before considering fills. Older tapes omit the flag. Use a time gap threshold
+suited to the original sample interval as an additional safeguard.

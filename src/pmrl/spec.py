@@ -73,3 +73,4 @@ class BookSnapshot:
     ask_size: float
     tick_size: float = 0.01
     source_ms: int | None = None
+    gap_before: bool = False

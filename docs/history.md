@@ -8,7 +8,7 @@ access. The last command replays one token with the fixed quoting rule.
 source .venv/bin/activate
 python -m pmrl.history
 python -m pmrl.history --offline
-pmrl replay runs/history/3534492-yes-001.jsonl --policy fixed --max-gap-ms 1000
+pmrl replay runs/history/3534492-yes-001.jsonl --config configs/btc-sample.json --policy fixed --max-gap-ms 1000
 ```
 
 ## What to expect

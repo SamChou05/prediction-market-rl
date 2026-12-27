@@ -69,3 +69,24 @@ def test_cli_invalid_config(tmp_path, bad):
     path.write_text(bad)
     with pytest.raises(SystemExit, match="2"):
         main(["trace", "--config", str(path)])
+
+
+def test_random_trace_reproduces_arbitrary_scenario(tmp_path, capsys):
+    output = tmp_path / "results"
+    main(["evaluate", "--start-seed", "95", "--episodes", "3", "--out", str(output)])
+    capsys.readouterr()
+    records = list(csv.DictReader((output / "episodes.csv").read_text().splitlines()))
+    row = next(r for r in records if r["seed"] == "96" and r["policy"] == "random")
+    main(["trace", "--policy", "random", "--seed", "96"])
+    events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert float(row["pnl"]) == events[-1]["equity"]
+    assert int(row["fills"]) == sum(r["fills"] for r in events)
+
+
+def test_warn_for_tape_longer_than_configured_horizon(tmp_path, capsys):
+    config = tmp_path / "short.json"
+    config.write_text('{"steps": 10}')
+    main(["replay", str(EXAMPLE), "--config", str(config)])
+    result = capsys.readouterr()
+    assert "2 of 12 decisions" in result.err
+    assert json.loads(result.out)["decisions_past_horizon"] == 2

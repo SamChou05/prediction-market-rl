@@ -154,7 +154,9 @@ def prepare(root: Path, *, offline: bool = False) -> dict:
     for (market, leg), segments in sorted(tapes.items()):
         for index, books in enumerate(segments, 1):
             path = root / f"{market}-{leg}-{index:03}.jsonl"
-            text = "".join(json.dumps(asdict(b), allow_nan=False) + "\n" for b in books)
+            # Each segment is contiguous by construction. Preserve the original tape schema.
+            rows = [{k: v for k, v in asdict(b).items() if k != "gap_before"} for b in books]
+            text = "".join(json.dumps(row, allow_nan=False) + "\n" for row in rows)
             _save(path, text.encode())
             files.append({"path": path.name, "token_id": books[0].token_id, "rows": len(books)})
     manifest = {

@@ -4,7 +4,7 @@ import json
 import math
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -166,6 +166,8 @@ def poll(
             ):
                 raise
             continue
+        if consecutive_errors:
+            snapshot = replace(snapshot, gap_before=True)
         consecutive_errors = 0
         yield snapshot
 

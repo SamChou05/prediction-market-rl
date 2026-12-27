@@ -42,3 +42,18 @@ We also want to know whether gains depend on the assumed fill and price laws.
 Install with `uv sync --locked --extra deep`. From the repository root, run
 `.venv/bin/python experiments/fit.py --out runs/study --workers 2`.
 The training script resumes only when a saved model matches that job.
+
+## Amendment A, 2026-12-27 08:48 UTC
+
+Before evaluating the study, an independent review found that Stable-Baselines3
+seeds both the Gymnasium action space and the simulator with the same integer.
+During DQN's uniform exploration this can couple early random actions to hidden
+scenario draws. Break that coupling by reseeding the action space independently
+before learning. Use corrected DQN models for **every** budget and training seed
+in the primary comparison. The original fits are kept locally only for a
+diagnostic on validation data. Strategy architecture, budgets, references and
+test ranges remain unchanged.
+
+Use each random control's private seed 314 plus the scenario seed in a separate
+random namespace so a single decision trace matches its row in any batch.
+This change affects only the random control. All scenarios remain paired.

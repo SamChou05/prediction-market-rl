@@ -50,3 +50,12 @@ event rate makes it likely the most recent book arrived very close to a
 decision boundary. A trade can qualify earlier in the same interval.
 The differential effect is a reason to check time coverage before drawing
 conclusions from a comparison of execution rules.
+
+Look at `coverage` before comparing fills. The denominator for books is
+the number of consecutive, usable intervals. For trades, count individual
+prints in those same intervals. An idle policy counts evidence that passes
+both clocks before any price or volume checks. Of the 259 usable intervals
+in the first session, just 12 passed the original book clock check and all
+259 passed the capped version. Of the 1,414 prints in those intervals, 1,102
+passed the original check and 1,108 passed the capped version. These counts
+use 250 ms. They measure available evidence, regardless of what was quoted.

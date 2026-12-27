@@ -228,6 +228,20 @@ def test_supplement_reuses_coverage_and_keeps_primary_intact(scorer, root):
     assert adjusted == json.loads(alternative.read_text())
     assert adjusted["admitted"] == adjusted["resolved"] == 1
     assert not any(g["mean_fills"] for g in json.loads(before)["groups"])
+    for obs in adjusted["coverage"]:
+        assert obs["hour"] == 10
+        original = {
+            "usable_intervals": 239,
+            "timely_book_intervals": 0,
+            "contiguous_prints": 3,
+            "timely_prints": 0,
+        }
+        assert obs["original"] == original
+        assert obs["capped"] == (
+            original
+            if obs["latency_ms"] == 500
+            else dict(original, timely_book_intervals=239, timely_prints=3)
+        )
     for group in adjusted["groups"]:
         if group["rule"] in ("snapshot", "through"):
             assert group["mean_fills"] == (0 if group["latency_ms"] == 500 else 1)

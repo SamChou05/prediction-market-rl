@@ -5,7 +5,9 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+from pmrl.agents import baseline
 from pmrl.flow import Frame
+from pmrl.prints import print_replay
 
 if __package__:
     from . import stream_score as study
@@ -27,6 +29,30 @@ def cap_forward_stamps(frame: Frame) -> Frame:
         book_source_ms=stamp,
         trades=tuple(replace(t, source_ms=min(t.source_ms, t.received_ms)) for t in frame.trades),
     )
+
+
+def coverage(info: dict, frames: list[Frame], delay: int) -> dict:
+    """Count evidence passing the clocks independently of price, size or policy.
+
+    With idle quotes the snapshot matcher reports no_quote only after timing
+    passes. Its snapshot_only category records every time-qualified print.
+    """
+    steps = []
+    observation = print_replay(
+        frames,
+        baseline("idle"),
+        study._CONFIG,
+        session_ms=study._clock(info["start"]),
+        rule="snapshot",
+        latency_ms=delay,
+        on_step=steps.append,
+    )
+    return {
+        "usable_intervals": observation["usable_intervals"],
+        "timely_book_intervals": observation["snapshot_events"].get("no_quote", 0),
+        "contiguous_prints": sum(row["prints"] for row in steps if row["status"] == "ok"),
+        "timely_prints": observation["drop_reasons"].get("snapshot_only", 0),
+    }
 
 
 def run(root: Path, primary: Path, output: Path) -> dict:
@@ -52,6 +78,17 @@ def run(root: Path, primary: Path, output: Path) -> dict:
         "original_summary_sha256": study._sha256(primary / "summary.json"),
         "admitted": result["admitted"],
         "resolved": result["resolved"],
+        "coverage": [
+            {
+                "hour": info["hour"],
+                "latency_ms": delay,
+                "original": coverage(info, frames, delay),
+                "capped": coverage(info, adjusted, delay),
+            }
+            for (info, frames), (_, adjusted) in zip(sessions, variant, strict=True)
+            if info["status"] == "admitted"
+            for delay in study._DELAYS
+        ],
         "groups": result["groups"],
     }
     with output.open("x", encoding="utf-8") as f:

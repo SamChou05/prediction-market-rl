@@ -69,6 +69,9 @@ def run(root: Path, primary: Path, output: Path) -> dict:
     policies, hashes = study._policies()
     if hashes != base["sha256"]["models"]:
         raise ValueError("model changed since the primary comparison")
+    original, _ = study._study(sessions, policies)
+    if original["groups"] != base["groups"]:
+        raise ValueError("unmodified replay no longer reproduces the primary results")
     variant = [(info, [cap_forward_stamps(f) for f in frames]) for info, frames in sessions]
     result, _ = study._study(variant, policies)
     if result["admitted"] != base["admitted"] or result["resolved"] != base["resolved"]:

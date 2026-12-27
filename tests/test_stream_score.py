@@ -248,6 +248,12 @@ def test_supplement_reuses_coverage_and_keeps_primary_intact(scorer, root):
     assert (primary / "summary.json").read_bytes() == before
     with pytest.raises(FileExistsError):
         supplement.run(root, primary, alternative)
+    modified = json.loads(before)
+    modified["groups"][0]["mean_fills"] = 55
+    (primary / "summary.json").write_text(json.dumps(modified))
+    with pytest.raises(ValueError, match="unmodified replay"):
+        supplement.run(root, primary, root / "drifted.json")
+    (primary / "summary.json").write_bytes(before)
     (root / "10.outcome.json").write_text("{}")
     with pytest.raises(ValueError, match="changed recording"):
         supplement.run(root, primary, root / "changed.json")

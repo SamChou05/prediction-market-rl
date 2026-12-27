@@ -59,3 +59,11 @@ in the first session, just 12 passed the original book clock check and all
 259 passed the capped version. Of the 1,414 prints in those intervals, 1,102
 passed the original check and 1,108 passed the capped version. These counts
 use 250 ms. They measure available evidence, regardless of what was quoted.
+
+Capping the stamp leaves the **earlier** of the two times unchanged. It
+only relaxes the test against the frame's closing time. This is a way to
+test a filter, without estimating an exchange clock offset. The timestamp
+of the latest book update may describe a change at a deeper price. It
+cannot identify when the best ask first crossed the bid. The script
+requires the unmodified replay to reproduce the primary group results
+before computing the sensitivity.

@@ -1,0 +1,98 @@
+# Run the lab
+
+Run commands in the repository root. Use `uv sync --locked` for the standard
+environment or `uv sync --locked --extra deep` for neural training. Activate
+with `source .venv/bin/activate`. The examples below use the activated shell.
+Each command accepts `--help`. Use a fresh output name each time.
+
+## Learn on a laptop
+
+```bash
+pmrl demo --out runs/lesson
+pmrl trace --model runs/lesson/q.json --seed 73 > runs/lesson/decisions.jsonl
+pmrl train q --steps 131072 --seed 29 --out runs/q-long.json
+pmrl evaluate --model runs/lesson/q.json --model runs/q-long.json \
+  --episodes 1000 --start-seed 1100000 --out runs/comparison
+```
+
+The demo trains a small Q-table, then runs it and four rules on the same
+simulated markets. Check `summary.json` for assumptions and `episodes.csv`
+for each policy, scenario, action count and outcome. Larger P&L and reward are
+better. A dollar of inventory penalty lowers reward by one without reducing
+cash. The lower tail is the average P&L of the worst 5% of episodes, rounding
+the number of episodes up. The default reference rule reduces its exposure
+as inventory grows or resolution approaches.
+
+The intervals resample paired scenarios, holding the trained model constant.
+One training seed is insufficient to establish robustness. Exclude the
+training seeds from evaluation. Use fresh seeds for the last comparison
+after you finish tuning. Seed reuse is useful for debugging the same path.
+
+For neural training install the deep extra first. A budget divisible by 128
+makes the number of training transitions equal for all three algorithms.
+
+```bash
+pmrl train dqn --steps 131072 --seed 29 --out runs/dqn.json
+pmrl train ppo --steps 131072 --seed 29 --out runs/ppo.json
+pmrl evaluate --model runs/q-long.json --model runs/dqn.json --model runs/ppo.json \
+  --episodes 1000 --start-seed 1200000 --out runs/three
+```
+
+### Change the environment
+
+`--config` takes a JSON object with [market settings](../src/pmrl/spec.py).
+All omitted values take the package defaults. Without this option, a saved
+model supplies its training configuration. Models trained on different settings
+need an explicit shared evaluation config. Filenames identify models in the
+report, so give them unique stems.
+
+```bash
+echo '{"fee": 0.005, "adverse_selection": 0.8}' > runs/hard.json
+pmrl evaluate --config runs/hard.json --model runs/lesson/q.json --episodes 500
+```
+
+Here `fee` is a hypothetical dollar charge per share. The simulator does
+not implement an exchange's fee schedule or rebates.
+
+## From simulated fills to observed prices
+
+Try the small synthetic tape first. Each line of the trace explains what
+happened to the previous order and what the policy quoted next.
+
+```bash
+mkdir -p runs
+pmrl replay data/examples/synthetic.jsonl --policy fixed --trace runs/example.jsonl
+pmrl replay data/examples/synthetic.jsonl --policy fixed --latency-ms 6000
+```
+
+The following commands use public GET requests. No wallet is involved.
+Choose a YES token from `discover`, then replace the example variable value.
+The number of polls is bounded, and malformed or missing books may reduce
+the number recorded. A recording never overwrites an existing file.
+
+```bash
+pmrl discover --limit 5
+TOKEN='paste-the-decimal-token-id-here'
+pmrl paper --token "$TOKEN" --count 60 --interval 5 \
+  --out runs/live.jsonl --trace runs/paper.jsonl --policy inventory
+pmrl replay runs/live.jsonl --policy inventory
+pmrl replay runs/live.jsonl --model runs/lesson/q.json
+```
+
+Use `pmrl record --token "$TOKEN" --count 60 --out runs/other.jsonl` to
+capture without evaluating. The [public discovery API](https://docs.polymarket.com/market-data/discover-markets)
+is sampled from the first 100 active markets ranked by reported daily volume.
+We require two YES/NO outcomes, map the YES label to its own token and select
+the numerically highest bid and lowest ask from the
+[order book](https://docs.polymarket.com/api-reference/market-data/get-order-book).
+The feeds may be delayed or temporarily unavailable.
+
+**Read the quality fields before interpreting P&L.** Review status, stale rows,
+gaps, touches and fills. A zero-fill run says little about execution quality.
+A strict cross is only a possible fill. Paper quotes have no queue position or
+market impact, and the default size of one share is illustrative. Verify the
+asset's size rules and set the simulated `order_size` and `max_inventory`
+accordingly when studying size sensitivity. See [replay mechanics](replay.md).
+A paper session ends at its last usable midpoint. Supply `--settlement 0`
+or `--settlement 1` to offline replay only after independently verifying
+the outcome for that specific token.

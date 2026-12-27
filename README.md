@@ -1,22 +1,59 @@
 # Prediction market RL
 
-Learn how an agent decides where to quote a binary contract, how much inventory
-to carry, and when to sit out. The research question is whether learning improves
-on simple rules once costs, adverse selection and event settlement are included.
+**Can a learning agent manage inventory better than a simple quoting rule?**
+Build a market maker for a binary contract, inspect its decisions, and test
+whether it still works when trading gets harder.
 
-**Research only.** Simulated balances and paper orders. The planned public
-data reader needs no account, private key or funds.
+A YES share settles at $1 or $0. Buying at 48¢ and selling at 52¢ earns 4¢
+before fees. The hard part is what happens when only one order fills. That
+trade-off drives the entire lab.
 
-## Build plan
+## Start here
 
-1. Trace a round trip and settlement by hand, then reproduce them in a seeded Gymnasium market.
-2. Compare idle, random, fixed-spread and inventory-aware rules on identical scenarios.
-3. Implement tabular Q-learning. Compare it with DQN and PPO under matched training budgets.
-4. Test on unseen seeds and harder regimes. Report profit and risk separately.
-5. Record public order books, replay snapshots and run a read-only paper session.
+Use [uv](https://docs.astral.sh/uv/) from the repository root. The first
+command installs the pinned Python environment. The demo runs offline.
+
+```bash
+uv sync --locked
+uv run --locked pmrl demo --out runs/lesson
+```
+
+Open `runs/lesson/episodes.csv` to inspect the trades by scenario. Compare
+the **inventory** rule with the **q** learner. Which loses less in the worst
+5% of episodes? Does that agree with their ranking by average reward?
+
+## Learning path
+
+| Step | Question | Exercise |
+| --- | --- | --- |
+| 1 | How does a fill change my risk? | [Work through one trade and a Q-update](docs/learn/README.md) |
+| 2 | What can the agent see? | [Trace a simulated episode](docs/simulator.md) |
+| 3 | What does training learn? | [Compare Q-learning, DQN and PPO](docs/algorithms.md) |
+| 4 | Did the policy improve? | [Run a held-out comparison](docs/learn/investigate.md) |
+| 5 | What happens on recorded prices? | [Replay quotes and test latency](docs/replay.md) |
+| 6 | Can I observe a market live? | [Record a public book and run paper trades](docs/commands.md#from-simulated-fills-to-observed-prices) |
+
+The [command guide](docs/commands.md) includes the deep-learning install,
+training examples and instructions for changing costs and adverse selection.
+See the [study protocol](experiments/protocol.md), [research log](docs/progress.md)
+and [data sources](docs/data-research.md).
+
+## Scope
+
+Simulation and paper trading only. Public market data requires no trading
+credentials. There is no order submission code. Simulated profit depends on
+assumptions about fills, collateral and fees. A book snapshot cannot establish
+that a real order would have filled.
 
 ## Development
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Install the environment with
-`uv sync --locked`. For neural training use `uv sync --locked --extra deep`.
-See the [progress log](docs/progress.md) and [interfaces](docs/contracts.md).
+```bash
+uv sync --locked --extra deep
+.venv/bin/pytest -q
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+```
+
+See the [interface guide](docs/contracts.md) for state, reward, model and tape
+formats. Neural training runs on CPU with Stable-Baselines3. All saved policies
+can be evaluated using the smaller base installation.

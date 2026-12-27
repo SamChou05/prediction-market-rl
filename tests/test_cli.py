@@ -1,0 +1,71 @@
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+from pmrl.cli import main
+from pmrl.replay import read_books
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "data/examples/synthetic.jsonl"
+
+
+def test_demo_evaluate_and_trace(tmp_path, capsys):
+    run = tmp_path / "demo"
+    main(["demo", "--steps", "512", "--episodes", "4", "--out", str(run)])
+    assert "4 paired episodes" in capsys.readouterr().out
+    table = list(csv.DictReader((run / "episodes.csv").read_text().splitlines()))
+    assert len(table) == 20
+    compare = tmp_path / "eval"
+    main(["evaluate", "--model", str(run / "q.json"), "--episodes", "4", "--out", str(compare)])
+    assert (run / "summary.json").read_bytes() == (compare / "summary.json").read_bytes()
+    assert (run / "episodes.csv").read_bytes() == (compare / "episodes.csv").read_bytes()
+    capsys.readouterr()
+    main(["trace", "--model", str(run / "q.json")])
+    events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert len(events) == 60 and "outcome" in events[-1]
+    assert all("outcome" not in event for event in events[:-1])
+
+
+def test_train_and_duplicate_protection(tmp_path):
+    path = tmp_path / "q.json"
+    config = tmp_path / "config.json"
+    config.write_text('{"steps": 8, "fee": 0.001}')
+    args = ["train", "q", "--config", str(config), "--steps", "128", "--out", str(path)]
+    main(args)
+    original = path.read_bytes()
+    assert json.loads(original)["metadata"]["config"]["steps"] == 8
+    with pytest.raises(SystemExit, match="2"):
+        main(args)
+    assert path.read_bytes() == original
+    with pytest.raises(SystemExit, match="2"):
+        main(["evaluate", "--model", str(path), "--start-seed", "10", "--episodes", "3"])
+
+
+def test_paper_matches_recording(tmp_path, capsys, monkeypatch):
+    def fake_poll(client, token_id, **kwargs):
+        assert kwargs["count"] == 12
+        yield from read_books(EXAMPLE)
+
+    monkeypatch.setattr("pmrl.cli.poll", fake_poll)
+    tape = tmp_path / "book.jsonl"
+    trace = tmp_path / "paper.jsonl"
+    main(["paper", "--token", "123", "--out", str(tape), "--trace", str(trace)])
+    paper = json.loads(capsys.readouterr().out)
+    assert paper["snapshots"] == 12 and paper["settlement"] is None
+    assert len(trace.read_text().splitlines()) == 12
+    main(["replay", str(tape)])
+    assert paper == json.loads(capsys.readouterr().out)
+    main(["replay", str(tape), "--settlement", "1"])
+    settled = json.loads(capsys.readouterr().out)
+    assert settled["inventory"] == 0 and settled["settlement"] == 1
+    with pytest.raises(SystemExit, match="2"):
+        main(["paper", "--token", "123", "--out", str(tape), "--settlement", "1"])
+
+
+@pytest.mark.parametrize("bad", ['{"unknown":1}', '{"steps":"x"}', "[]", "null", '{"steps":0}'])
+def test_cli_invalid_config(tmp_path, bad):
+    path = tmp_path / "invalid.json"
+    path.write_text(bad)
+    with pytest.raises(SystemExit, match="2"):
+        main(["trace", "--config", str(path)])

@@ -66,3 +66,11 @@ def test_repeatable_cpu_training_and_no_rng_leaks(algorithm):
     np.testing.assert_equal(np.random.get_state(), numpy_state)
     assert torch.equal(torch.get_rng_state(), torch_state)
     assert torch.get_num_threads() == threads
+
+
+def test_reject_mislabeled_neural_network(tmp_path):
+    # DQN and PPO matrices have identical dimensions but different activations.
+    model = train("dqn", MarketConfig(), steps=32, seed=43)
+    model.metadata["algorithm"] = "ppo"
+    with pytest.raises(ValueError, match="architecture or algorithm"):
+        model.save(tmp_path / "mislabeled.json")

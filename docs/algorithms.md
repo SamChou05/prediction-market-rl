@@ -1,0 +1,157 @@
+# How does a market maker choose a quote?
+
+Start with [one hand-worked fill and two Q-updates](learn/README.md). Then inspect
+a learned decision while holding the book fixed. You can use the same experiment
+to investigate which features a neural policy reacts to.
+
+## Inspect one decision
+
+Run `uv run python` in the project directory. The following code trains the
+tabular policy, saves it, and scores all seven actions on a new market. The
+training budget counts **decisions**. The environment's `steps` field counts
+decisions **per episode**.
+
+```python
+from pathlib import Path
+from pmrl.agents import baseline, load, train
+from pmrl.agents.tabular import discretize
+from pmrl.env import MarketEnv
+from pmrl.spec import Action, MarketConfig
+
+config = MarketConfig(steps=60)
+model = train("q", config, steps=15_360, seed=11)
+path = Path("models/lesson.json")
+model.save(path)
+model = load(path)
+
+env = MarketEnv(config)
+obs, _ = env.reset(seed=54_321)
+for position in (-1.0, -0.2, 0.0, 0.2, 1.0):
+    probe = obs.copy()
+    probe[2] = position
+    values = model.scores(probe)
+    decision = Action(model.act(probe)).name
+    rule = Action(baseline("inventory").act(probe)).name
+    print(position, discretize(probe), decision, rule, values.round(3))
+
+env.close()
+```
+
+Each row poses a hypothetical question. What would the policy do if we had a
+different position in that same book? This changes only the input to the policy.
+The simulator's actual inventory stays flat. The scores use the
+[action order](simulator.md#trace-one-episode) in `model.metadata["actions"]`.
+A row of zeros can mean the training run never reached that state. It can
+also mean every observed update there had zero net effect. Scores alone
+cannot distinguish those cases.
+
+Check the first row against the position limit. At −100% inventory, an `ASK`
+would make a short position larger. The [quote generator](../src/pmrl/market.py)
+suppresses that order. A selected action can therefore produce no working
+quotes. Check actual fills and inventory changes when interpreting a decision.
+
+Try changing only `probe[4]`, the last price move. This Q-table must give the same
+answer because all last moves share one bin. The neural policies can react to
+this input. Seeing a reaction does not establish that the move predicts returns.
+
+## Controls
+
+Pass one name to `baseline(name, seed=0)` to construct a policy. Every policy
+supports `act(observation) -> int`. The shared quote generator applies the same
+inventory limit to every action.
+
+| Policy | Rule | Question for the experiment |
+| --- | --- | --- |
+| `idle` | Post neither side | Does a flat account stay at zero? |
+| `fixed` | Join the current best bid and ask | How much does continuous quoting earn here? |
+| `inventory` | Join when flat. Lean toward reducing small positions. Quote only to reduce exposure at ≥50% of the limit or ≤20% time left with inventory. | Does a simple rule control resolution risk? |
+| `random` | Independently sample from all seven actions | Is selective quoting doing more than random thinning? |
+
+The fixed policy joins the displayed spread, which can vary over time.
+Recreate the random policy with the same seed and observation order to reproduce
+its actions. Each call consumes one draw. The other controls have no memory.
+
+## Tabular Q-learning
+
+[Read the learning loop](../src/pmrl/agents/tabular.py). A row represents a group
+of observations. Each cell estimates the reward for taking one action plus
+the discounted value of the best continuation.
+
+| Feature | Cuts between bins | Bin count |
+| --- | --- | ---: |
+| Midpoint | 0.3, 0.7 | 3 |
+| Spread in dollars | 0.03 | 2 |
+| Fraction of inventory limit | −0.5, −0.0000001, 0.0000001, 0.5 | 5 |
+| Fraction of time remaining | 0.1, 0.4 | 3 |
+| Last midpoint change | Pooled | 1 |
+| Depth imbalance | −0.2, 0.2 | 3 |
+
+A value exactly on a cut goes into the higher bin. The narrow center bin
+separates flat inventory from long and short positions. These choices keep
+the example at 270 rows and 1,890 cells. The compression loses information.
+For example, a spread of 1¢ shares a bin with 2¢.
+
+1. Initialize the table to zero. With probability ε, choose uniformly among all
+   actions. Otherwise choose a maximum and break ties randomly. ε drops linearly
+   from 0.60 to 0.05 during the first 80% of the budget and stays at 0.05.
+2. Submit the chosen action and observe reward `r` and the next state `s′`.
+3. The target is `r + 0.99 × max Q(s′, ·)`. At settlement use `r` alone.
+   An external interruption to a continuing episode still permits bootstrapping.
+4. Move the chosen cell 8% of the way toward the target. Every other cell stays put.
+
+For a worked update and a known optimum, see
+[the learner tests](../tests/test_agents.py). The one-step example gives +1 to
+`WIDE` and −1 to every other action. A correct implementation learns to choose
+`WIDE` there. The stochastic simulator offers no such guarantee.
+
+## DQN and PPO
+
+Use `uv run --extra deep python` for training. Replace `"q"` in the first
+example with `"dqn"` or `"ppo"`. Both consume the six raw observations. The
+[training code](../src/pmrl/agents/deep.py) uses Stable-Baselines3 on one CPU
+thread with two 64-unit hidden layers, a 0.0003 learning rate and 64-sample batches.
+
+| Method | Training signal | Scores returned by the saved model |
+| --- | --- | --- |
+| DQN | Samples past transitions from a buffer of at most 50,000. Uses a target network refreshed every 500 decisions. | Seven Q-values from the online network with ReLU hidden layers |
+| PPO | Collects 128 new decisions, then updates the actor and value function for five epochs with a clipped policy objective. | Seven unnormalized action preferences (logits) from the actor with tanh hidden layers |
+
+PPO's training policy samples actions. Evaluation always chooses the highest
+score for all three learners. Ties go to the first action in index order.
+For an unseen all-zero Q-table row this is `IDLE`. A PPO logit has no dollar
+interpretation. Only compare scores **within one model on one observation**
+when explaining its action.
+
+The methods share a discount of 0.99 per decision. A dollar received 59 decisions
+later contributes about 55¢ to today's discounted target. Episode reports sum
+undiscounted rewards and P&L, so a learner optimizing its discounted objective
+can lose on a reported metric. Check inventory just before settlement and
+the worst 5% of episodes alongside mean P&L.
+
+## Budgets, seeds and checkpoints
+
+- `train(algorithm, config, steps, seed)` starts from scratch. Choose a positive
+  integer budget and a seed between 0 and 4,294,967,295 inclusive. The first
+  simulator reset uses this seed. Subsequent resets advance the same stream.
+  Use independent seeds for evaluation and reuse them across the policies.
+- Q takes exactly the requested steps. DQN finishes a group of four and PPO
+  finishes a group of 128. Use a multiple of 128 for equal decision counts.
+  `model.metadata` records `requested_steps`, `actual_steps`, seed, algorithm,
+  configuration, hyperparameters, library versions and feature and action order.
+- The neural training routine temporarily changes process-wide random seeds and
+  thread settings. Run concurrent training jobs in separate processes. The tests
+  check repeatability in the same CPU environment. Different versions and
+  hardware can introduce numerical differences.
+- `model.save(path)` writes a JSON file with metadata and inference weights.
+  `load(path)` checks the schema, dimensions and finite weights. The file
+  contains no optimizer, replay buffer or executable object. Loading all three
+  policy types works with the base installation. Retrain to change a model.
+- [Deployment tests](../tests/test_deep.py) compare NumPy scores and greedy
+  actions with Stable-Baselines3. Very small floating-point differences can
+  change a decision when scores nearly tie.
+
+For the original methods, read [Watkins and Dayan on Q-learning](https://link.springer.com/article/10.1007/BF00992698),
+[Mnih et al. on deep Q-networks](https://www.nature.com/articles/nature14236)
+and [Schulman et al. on PPO](https://arxiv.org/abs/1707.06347). The
+[Stable-Baselines3 guide](https://stable-baselines3.readthedocs.io/en/v2.8.0/guide/algos.html)
+explains rollout rounding and reproducibility limits.

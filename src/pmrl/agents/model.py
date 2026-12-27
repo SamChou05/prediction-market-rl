@@ -27,7 +27,7 @@ def validate_run(algorithm: str, steps: int, seed: int) -> None:
 
 
 def _validate(metadata: dict, weights: dict[str, NDArray]) -> None:
-    if metadata["format_version"] != FORMAT_VERSION:
+    if type(metadata["format_version"]) is not int or metadata["format_version"] != FORMAT_VERSION:
         raise ValueError("Unsupported checkpoint version")
     if metadata["features"] != list(FEATURES) or metadata["actions"] != [a.name for a in Action]:
         raise ValueError("Incompatible observation or action order")
@@ -47,6 +47,11 @@ def _validate(metadata: dict, weights: dict[str, NDArray]) -> None:
             raise ValueError("Incompatible Q-learning bins")
         shapes = {"table": tabular.TABLE_SHAPE}
     else:
+        identifying_key = "train_freq" if algorithm == "dqn" else "n_steps"
+        if identifying_key not in parameters or parameters.get("policy_kwargs") != {
+            "net_arch": [deep.HIDDEN, deep.HIDDEN],
+        }:
+            raise ValueError("Incompatible policy architecture or algorithm")
         shapes = deep.SHAPES
     if weights.keys() != shapes.keys():
         raise ValueError("Unexpected model parameters")
@@ -57,7 +62,7 @@ def _validate(metadata: dict, weights: dict[str, NDArray]) -> None:
 
 @dataclass
 class Model:
-    """Frozen training result for evaluation, replay or paper trading."""
+    """An inference policy for evaluation, replay or paper trading."""
 
     metadata: dict
     weights: dict[str, NDArray]
@@ -118,6 +123,8 @@ def load(path: Path | str) -> Model:
                 raise ValueError("Weights must be numeric")
             with np.errstate(over="ignore"):
                 weights[key] = values.astype(dtype, copy=False)
+        # The JSON decoder also accepts NaN and Infinity. Reject those in metadata.
+        json.dumps(metadata, allow_nan=False)
         _validate(metadata, weights)
     except (ValueError, TypeError, OverflowError, RecursionError, KeyError) as exc:
         raise ValueError(f"Invalid model checkpoint: {exc}") from exc

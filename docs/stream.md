@@ -125,3 +125,40 @@ Book sequence numbers cover book changes. They cannot prove that every trade
 print arrived. Public prints also leave your counterfactual queue priority
 unknown. Compare different fill assumptions and report missing coverage
 alongside any simulated results.
+
+## Compare fill rules on a new UTC day
+
+The [prospective study](../experiments/stream-protocol.md) uses a fixed sample
+of hourly starts. The scorer can also examine your own hourly captures. Use
+a new directory per date, with the hour as a two-digit file name. For example,
+`runs/my-study/14.jsonl` should cover the contract starting at 14:00 UTC.
+A five-second smoke test is too short to score. For a full attempt, start
+the following command within 30 seconds of the beginning of a UTC hour.
+The example targets the next hour. If it is too early the recorder exits.
+
+```bash
+start=$(( ($(date -u +%s) / 3600 + 1) * 3600 ))
+hour=$(.venv/bin/python -c 'import sys; print(f"{int(sys.argv[1]) // 3600 % 24:02d}")' "$start")
+.venv/bin/python -m pmrl.stream --start "$start" --seconds 300 --out "runs/my-study/$hour.jsonl"
+```
+
+After the market resolves, read the token ID from the metadata. The outcome
+lookup verifies the same Up token, condition, start, end and winner against
+both public market APIs. It refuses unconfirmed and fractional payouts. If a
+result is missing, the score table still distinguishes any midpoint valuation
+from settled dollars. Use a fresh output directory to rescore later.
+
+```bash
+token=$(.venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["market"]["token_id"])' "runs/my-study/$hour.metadata.json")
+.venv/bin/python experiments/resolve.py --start "$start" --token "$token" --out "runs/my-study/$hour.outcome.json"
+day=$(.venv/bin/python -c 'from datetime import datetime, UTC; import sys; print(datetime.fromtimestamp(int(sys.argv[1]), UTC).date())' "$start")
+.venv/bin/python experiments/stream_score.py --root runs/my-study --date "$day" --hours "$hour" --out runs/my-results
+```
+
+The scorer uses all 60 combinations of five policies, four execution rules
+and three assumed activation delays. Check `summary.json` for eligibility
+before interpreting `sessions.csv`. A valid attempt needs a completed
+300-second recording request and at least 240 usable frames. Omitting
+`--date` selects the registered date and limits the experiment to the
+registered hours. The [worked print example](prints.md) explains how
+volume ahead of a quote changes the fill count.

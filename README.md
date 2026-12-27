@@ -52,6 +52,9 @@ training examples and instructions for changing costs and adverse selection.
 See the [study protocol](experiments/protocol.md), [research log](docs/progress.md)
 and [data sources](docs/data-research.md).
 
+For a deeper execution study, [record trades alongside quotes](docs/stream.md),
+then [compare assumptions about queue priority](docs/prints.md).
+
 ## What the first study found
 
 The inventory rule led on mean reward across 5,000 held-out scenarios.

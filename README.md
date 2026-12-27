@@ -28,6 +28,10 @@ Open `runs/lesson/episodes.csv` to inspect the results by scenario. Compare
 the **inventory** rule with the **q** learner. Which loses less in the worst
 5% of episodes? Does that agree with their ranking by average reward?
 
+To try DQN and PPO without installing PyTorch, [load the three example policies](examples/policies/README.md).
+The examples use the first training seed. Compare the five-seed study before
+drawing conclusions from a single episode.
+
 ## Learning path
 
 Start with [your first hour in the lab](docs/learn/first-hour.md). Follow one fill, calculate a Q-update and predict the exact cost of a fee change.

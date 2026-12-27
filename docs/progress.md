@@ -22,3 +22,6 @@ All dates and times in UTC. The initial work window is 2026-12-27 08:38–18:38.
 | 09:03 | Added historical scoring and a follow-up experiment design. | All 245 current tests passed. [Training reward experiment](../experiments/reward-protocol.md) changes only training targets. |
 | 09:04 | Verified training-only reward variants. | Retrained one 8,192-step fit per algorithm using the binary reward. All three were byte-identical to their earlier checkpoints. |
 | 09:05 | Added a first-hour walkthrough and tested its fee exercise. | 1,500 pairs of policy episodes matched the predicted fee difference exactly up to numerical rounding. |
+| 09:20 | Completed the 45 corrected primary fits. | 17,817,600 training transitions across three algorithms, three budgets and five seeds. |
+| 09:21 | Completed the historical diagnostic. | 5,760 simulated policy-market rows from 320 eligible events. Every active policy had negative mean settled P&L under the strict snapshot rule. |
+| 09:23 | Added inference examples for the first training seed. | All three checkpoints load and reconcile terminal rewards under the base evaluator. |

@@ -191,3 +191,24 @@ For the original methods, read [Watkins and Dayan on Q-learning](https://link.sp
 and [Schulman et al. on PPO](https://arxiv.org/abs/1707.06347). The
 [Stable-Baselines3 guide](https://stable-baselines3.readthedocs.io/en/v2.8.0/guide/algos.html)
 explains rollout rounding and reproducibility limits.
+
+## Read alongside the code
+
+- **After your first Q-update**, compare our finite training loop with
+  [Watkins and Dayan, Q-learning (1992)](https://www.gatsby.ucl.ac.uk/~dayan/papers/cjch.pdf).
+  Which convergence assumptions would you need to check? We combine observations
+  into bins, use a fixed learning rate and visit some states infrequently.
+  The theorem alone cannot establish that this particular table is optimal.
+- **After training DQN**, read the experience replay discussion in
+  [Mnih et al., Playing Atari with Deep Reinforcement Learning (2013)](https://arxiv.org/abs/1312.5602).
+  Find the replay buffer size and update frequency in our neural trainer.
+  The input here is six market features, so the network uses dense layers.
+- **After training PPO**, look at the clipped objective in
+  [Schulman et al., Proximal Policy Optimization Algorithms (2017)](https://arxiv.org/abs/1707.06347).
+  Find the clipping range in the training metadata. Explain in words what
+  would happen if the agent made a profitable action much more likely in one update.
+- **Before changing the reward**, compare inventory risk in
+  [Spooner et al., Market Making via Reinforcement Learning (2018)](https://arxiv.org/abs/1804.04216)
+  with the penalty in our simulator. Which risks become especially important
+  when the contract jumps to a binary payout? See the
+  [training reward lesson](rewards.md) for a controlled experiment.

@@ -18,7 +18,7 @@ uv sync --locked
 uv run --locked pmrl demo --out runs/lesson
 ```
 
-Open `runs/lesson/episodes.csv` to inspect the trades by scenario. Compare
+Open `runs/lesson/episodes.csv` to inspect the results by scenario. Compare
 the **inventory** rule with the **q** learner. Which loses less in the worst
 5% of episodes? Does that agree with their ranking by average reward?
 
@@ -32,6 +32,8 @@ the **inventory** rule with the **q** learner. Which loses less in the worst
 | 4 | Did the policy improve? | [Run a held-out comparison](docs/learn/investigate.md) |
 | 5 | What happens on recorded prices? | [Replay quotes and test latency](docs/replay.md) |
 | 6 | Can I observe a market live? | [Record a public book and run paper trades](docs/commands.md#from-simulated-fills-to-observed-prices) |
+
+For a check with a known answer, [solve a small market by backward induction](docs/oracle.md). To move beyond the synthetic tape, [convert a historical Bitcoin book](docs/history.md).
 
 The [command guide](docs/commands.md) includes the deep-learning install,
 training examples and instructions for changing costs and adverse selection.
@@ -48,7 +50,7 @@ that a real order would have filled.
 ## Development
 
 ```bash
-uv sync --locked --extra deep
+uv sync --locked --all-extras
 .venv/bin/pytest -q
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .

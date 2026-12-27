@@ -91,6 +91,11 @@ containing 6,700 prints. Only 540 of the final book updates passed this
 clock screen at 250 ms. Of the prints, 4,952 passed. These are counts of
 evidence before price, size and quote selection.
 
+Of the 4,952 timely Up prints, 4,190 (84.6%) were labeled BUY, representing
+87.15% of their share volume. The replay treats these as potential takers
+of our sell quotes. The imbalance helps explain the fixed policy's short
+positions. This describes a single token feed during four brief sessions.
+
 | Fixed policy | Fills at 0 ms | Fills at 250 ms | Fills at 500 ms | Marked P&L at 250 ms | Settled P&L at 250 ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Snapshot | 41.25 | 41.25 | 41.25 | −7.394 | −7.506 |
@@ -129,6 +134,9 @@ queue and subsequent trades. These results illustrate sensitivity to a
 model of execution. They cannot establish real expected returns.
 
 - [All attempts and 60 group summaries](metrics/stream/summary.json)
+- [Resolution evidence](metrics/stream/resolutions.json) includes the relevant
+  fields fetched again at 17:19 UTC. [Offline checks](../tests/test_public_evidence.py)
+  reproduce the original eight label files' fingerprints and verify the payout accounting.
 - [Market-level results](metrics/stream/sessions.csv) with signed position,
   final midpoint, settled P&L, fills and timing diagnostics for each case
 - [Exploratory timing results](metrics/stream/clock-sensitivity.json)

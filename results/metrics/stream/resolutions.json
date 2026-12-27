@@ -1,0 +1,330 @@
+{
+  "10": {
+    "observed_utc": "2026-12-27T17:19:47.009148+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798365600",
+    "clob_url": "https://clob.polymarket.com/markets/0x01deeddef0ddd71cfab8ee86e578c34c78000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798365600",
+      "conditionId": "0x01deeddef0ddd71cfab8ee86e578c34c78000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T10:00:00Z",
+      "endDate": "2026-12-27T10:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"846194621322626981432253479344059468382639652065037090414553394814503616512\", \"846194621322626981432253479344059468382639652065037090414553394814503616513\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"1\", \"0\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798365600",
+      "condition_id": "0x01deeddef0ddd71cfab8ee86e578c34c78000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "846194621322626981432253479344059468382639652065037090414553394814503616512",
+          "price": 1,
+          "winner": true,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "846194621322626981432253479344059468382639652065037090414553394814503616513",
+          "price": 0,
+          "winner": false,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798365600,
+      "token_id": "846194621322626981432253479344059468382639652065037090414553394814503616512",
+      "settlement": 1
+    },
+    "original_outcome_sha256": "72b7ae7841ad67a45b00ebe736673eb1d8e87484213066cda9928621416515b3"
+  },
+  "11": {
+    "observed_utc": "2026-12-27T17:19:48.276944+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798369200",
+    "clob_url": "https://clob.polymarket.com/markets/0x013f729d2f2d34c0844123b368a2b9220c000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798369200",
+      "conditionId": "0x013f729d2f2d34c0844123b368a2b9220c000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T11:00:00Z",
+      "endDate": "2026-12-27T11:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"564415250427739871976042934844437190177183087045301963373962590526336139264\", \"564415250427739871976042934844437190177183087045301963373962590526336139265\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"1\", \"0\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798369200",
+      "condition_id": "0x013f729d2f2d34c0844123b368a2b9220c000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "564415250427739871976042934844437190177183087045301963373962590526336139264",
+          "price": 1,
+          "winner": true,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "564415250427739871976042934844437190177183087045301963373962590526336139265",
+          "price": 0,
+          "winner": false,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798369200,
+      "token_id": "564415250427739871976042934844437190177183087045301963373962590526336139264",
+      "settlement": 1
+    },
+    "original_outcome_sha256": "bd7354f8c263c056efecbce207c49b5d197d15bbd186f98afe0f95c874fdd36d"
+  },
+  "12": {
+    "observed_utc": "2026-12-27T17:19:49.551600+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798372800",
+    "clob_url": "https://clob.polymarket.com/markets/0x01b9dc6cb40ea2a058ceb6fe3cd6ec0c66000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798372800",
+      "conditionId": "0x01b9dc6cb40ea2a058ceb6fe3cd6ec0c66000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T12:00:00Z",
+      "endDate": "2026-12-27T12:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"780700870400034562416486180702159399522855901912092849329820072452475060224\", \"780700870400034562416486180702159399522855901912092849329820072452475060225\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"0\", \"1\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798372800",
+      "condition_id": "0x01b9dc6cb40ea2a058ceb6fe3cd6ec0c66000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "780700870400034562416486180702159399522855901912092849329820072452475060224",
+          "price": 0,
+          "winner": false,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "780700870400034562416486180702159399522855901912092849329820072452475060225",
+          "price": 1,
+          "winner": true,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798372800,
+      "token_id": "780700870400034562416486180702159399522855901912092849329820072452475060224",
+      "settlement": 0
+    },
+    "original_outcome_sha256": "bacf1ecc133d3cc75c2bfdb5f69f8cd2bb81c33aa6f3a1bca979606d51776f82"
+  },
+  "13": {
+    "observed_utc": "2026-12-27T17:19:50.678254+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798376400",
+    "clob_url": "https://clob.polymarket.com/markets/0x01de8140a51ef00dbfd0d07e8ee0e545cf000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798376400",
+      "conditionId": "0x01de8140a51ef00dbfd0d07e8ee0e545cf000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T13:00:00Z",
+      "endDate": "2026-12-27T13:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"845444965068645550838438537637427028311183638262613239069476381140575059968\", \"845444965068645550838438537637427028311183638262613239069476381140575059969\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"1\", \"0\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798376400",
+      "condition_id": "0x01de8140a51ef00dbfd0d07e8ee0e545cf000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "845444965068645550838438537637427028311183638262613239069476381140575059968",
+          "price": 1,
+          "winner": true,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "845444965068645550838438537637427028311183638262613239069476381140575059969",
+          "price": 0,
+          "winner": false,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798376400,
+      "token_id": "845444965068645550838438537637427028311183638262613239069476381140575059968",
+      "settlement": 1
+    },
+    "original_outcome_sha256": "46853e7d0d892dfb6e535560bdceeec89dcd2e302191d4a012dd0e8ffedd2cef"
+  },
+  "14": {
+    "observed_utc": "2026-12-27T17:19:51.823619+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798380000",
+    "clob_url": "https://clob.polymarket.com/markets/0x01cb2f5b4d072abb3902b2d7b843d03054000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798380000",
+      "conditionId": "0x01cb2f5b4d072abb3902b2d7b843d03054000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T14:00:00Z",
+      "endDate": "2026-12-27T14:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"811309646278719032552957590472961848379052728003146496081177655438787739648\", \"811309646278719032552957590472961848379052728003146496081177655438787739649\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"1\", \"0\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798380000",
+      "condition_id": "0x01cb2f5b4d072abb3902b2d7b843d03054000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "811309646278719032552957590472961848379052728003146496081177655438787739648",
+          "price": 1,
+          "winner": true,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "811309646278719032552957590472961848379052728003146496081177655438787739649",
+          "price": 0,
+          "winner": false,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798380000,
+      "token_id": "811309646278719032552957590472961848379052728003146496081177655438787739648",
+      "settlement": 1
+    },
+    "original_outcome_sha256": "7ed579cf34f99c4a6b75a7ce353e394504d0bed1a99820c6374570b91a52a68c"
+  },
+  "15": {
+    "observed_utc": "2026-12-27T17:19:53.079684+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798383600",
+    "clob_url": "https://clob.polymarket.com/markets/0x01be7a0695e5ad0d466292234bf17fe3d6000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798383600",
+      "conditionId": "0x01be7a0695e5ad0d466292234bf17fe3d6000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T15:00:00Z",
+      "endDate": "2026-12-27T15:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"788855981491162540811531940425219982378946874079369872591231463274080894976\", \"788855981491162540811531940425219982378946874079369872591231463274080894977\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"0\", \"1\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798383600",
+      "condition_id": "0x01be7a0695e5ad0d466292234bf17fe3d6000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "788855981491162540811531940425219982378946874079369872591231463274080894976",
+          "price": 0,
+          "winner": false,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "788855981491162540811531940425219982378946874079369872591231463274080894977",
+          "price": 1,
+          "winner": true,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798383600,
+      "token_id": "788855981491162540811531940425219982378946874079369872591231463274080894976",
+      "settlement": 0
+    },
+    "original_outcome_sha256": "89ae4f877cac2e44348ac5248dff6d38c006a8f20694aed54d3cbcb7d8d480cb"
+  },
+  "16": {
+    "observed_utc": "2026-12-27T17:19:54.183981+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798387200",
+    "clob_url": "https://clob.polymarket.com/markets/0x014a6ec7da396bc01abce76cc715d01251000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798387200",
+      "conditionId": "0x014a6ec7da396bc01abce76cc715d01251000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T16:00:00Z",
+      "endDate": "2026-12-27T16:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"583824111486101725673599483520005488042995698976104739399390258312299675648\", \"583824111486101725673599483520005488042995698976104739399390258312299675649\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"1\", \"0\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798387200",
+      "condition_id": "0x014a6ec7da396bc01abce76cc715d01251000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "583824111486101725673599483520005488042995698976104739399390258312299675648",
+          "price": 1,
+          "winner": true,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "583824111486101725673599483520005488042995698976104739399390258312299675649",
+          "price": 0,
+          "winner": false,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798387200,
+      "token_id": "583824111486101725673599483520005488042995698976104739399390258312299675648",
+      "settlement": 1
+    },
+    "original_outcome_sha256": "6b08082551e22abe17a15f7bc2c3aa3953432e021b0a443dd865ad002619412e"
+  },
+  "17": {
+    "observed_utc": "2026-12-27T17:19:55.268380+00:00",
+    "gamma_url": "https://gamma-api.polymarket.com/markets/slug/btc-updown-5m-1798390800",
+    "clob_url": "https://clob.polymarket.com/markets/0x018ef8a985886ead4307ac099c168bb0ad000000000000000000000000000000",
+    "gamma": {
+      "slug": "btc-updown-5m-1798390800",
+      "conditionId": "0x018ef8a985886ead4307ac099c168bb0ad000000000000000000000000000000",
+      "eventStartTime": "2026-12-27T17:00:00Z",
+      "endDate": "2026-12-27T17:05:00Z",
+      "closed": true,
+      "resolutionStatus": "resolved",
+      "clobTokenIds": "[\"704921335169447569085627124049601089687360042986985636250604207086772420608\", \"704921335169447569085627124049601089687360042986985636250604207086772420609\"]",
+      "outcomes": "[\"Up\", \"Down\"]",
+      "outcomePrices": "[\"1\", \"0\"]"
+    },
+    "clob": {
+      "market_slug": "btc-updown-5m-1798390800",
+      "condition_id": "0x018ef8a985886ead4307ac099c168bb0ad000000000000000000000000000000",
+      "closed": true,
+      "tokens": [
+        {
+          "token_id": "704921335169447569085627124049601089687360042986985636250604207086772420608",
+          "price": 1,
+          "winner": true,
+          "outcome": "Up"
+        },
+        {
+          "token_id": "704921335169447569085627124049601089687360042986985636250604207086772420609",
+          "price": 0,
+          "winner": false,
+          "outcome": "Down"
+        }
+      ]
+    },
+    "verified": {
+      "start": 1798390800,
+      "token_id": "704921335169447569085627124049601089687360042986985636250604207086772420608",
+      "settlement": 1
+    },
+    "original_outcome_sha256": "0eabdd3e9ad790fbb71c5249fa73e633ca9b2c7c64453e5ee0c8521f457dd0da"
+  }
+}

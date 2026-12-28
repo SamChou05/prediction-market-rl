@@ -19,6 +19,7 @@ from pmrl.desk_feed import discover_markets, fetch_book
 from pmrl.desk_journal import Journal
 from pmrl.desk_mark import mark_open
 from pmrl.desk_outcome import check_outcome
+from pmrl.scanner import Scanner, scanner_path
 
 MAX_AGE_MS = 60_000
 TICKET_MS = 30_000
@@ -34,6 +35,7 @@ class Desk:
     def __init__(self, client: httpx.Client, path: Path):
         self.client = client
         self.journal = Journal(path)
+        self.scanner = Scanner(client, scanner_path(path))
         self.markets = {}
         self.tickets = {}
         self.lock = threading.Lock()
@@ -158,7 +160,7 @@ def handler(desk: Desk):
         def log_message(self, *args):
             pass  # Avoid writing user search terms to the terminal.
 
-        def _send(self, status, body, kind="application/json"):
+        def _send(self, status, body, kind="application/json", filename="paper-forecasts.csv"):
             if kind == "application/json":
                 body = json.dumps(body, allow_nan=False).encode()
             self.send_response(status)
@@ -172,9 +174,7 @@ def handler(desk: Desk):
                 "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             )
             if kind == "text/csv":
-                self.send_header(
-                    "Content-Disposition", 'attachment; filename="paper-forecasts.csv"'
-                )
+                self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
             self.end_headers()
             self.wfile.write(body)
 
@@ -190,12 +190,22 @@ def handler(desk: Desk):
                 return self._send(
                     200, files("pmrl").joinpath("desk.html").read_bytes(), "text/html"
                 )
+            if self.command == "GET" and url.path == "/scanner":
+                return self._send(
+                    200, files("pmrl").joinpath("scanner.html").read_bytes(), "text/html"
+                )
             if self.command == "GET" and url.path == "/favicon.ico":
                 return self._send(204, b"", "image/x-icon")
             if self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
                 return self._send(403, {"error": "Open the local desk directly."})
             if self.command == "GET":
                 query = parse_qs(url.query, max_num_fields=4)
+                if url.path == "/api/scanner":
+                    return self._send(200, desk.scanner.status())
+                if url.path == "/scanner.csv":
+                    return self._send(
+                        200, desk.scanner.ledger.export(), "text/csv", "paper-scanner.csv"
+                    )
                 if url.path == "/api/markets":
                     return self._send(200, desk.search(query.get("q", [""])[0]))
                 if url.path == "/api/book":
@@ -219,6 +229,9 @@ def handler(desk: Desk):
                 data = json.loads(self.rfile.read(size))
                 if not isinstance(data, dict):
                     raise ValueError("Expected a JSON object.")
+                if url.path == "/api/scanner":
+                    desk.scanner.toggle(data.get("enabled"))
+                    return self._send(200, desk.scanner.status())
                 if url.path in ("/api/quote", "/api/save"):
                     return self._send(200, desk.price(data, save=url.path == "/api/save"))
                 if url.path == "/api/mark":
@@ -254,13 +267,17 @@ def handler(desk: Desk):
     return LocalHandler
 
 
-def serve(path: Path, port: int, launch: bool):
+def serve(path: Path, port: int, launch: bool, *, scan: bool = False):
     if not 0 <= port <= 65535:
         raise ValueError("Choose a port from 0 to 65535.")
     with httpx.Client(timeout=6, follow_redirects=False, trust_env=False) as client:
         desk = Desk(client, path)
         with ThreadingHTTPServer(("127.0.0.1", port), handler(desk)) as server:
             address = f"http://127.0.0.1:{server.server_port}/"
+            if scan:
+                desk.scanner.toggle(True)
+                address += "scanner"
+            desk.scanner.start()
             print(f"Paper desk at {address} · Ctrl+C to stop", flush=True)
             if launch:
                 webbrowser.open(address)
@@ -268,3 +285,5 @@ def serve(path: Path, port: int, launch: bool):
                 server.serve_forever()
             except KeyboardInterrupt:
                 pass
+            finally:
+                desk.scanner.close()

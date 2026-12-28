@@ -5,6 +5,17 @@ environment or `uv sync --locked --extra deep` for neural training. Activate
 with `source .venv/bin/activate`. The examples below use the activated shell.
 Each command accepts `--help`. Use a fresh output name each time.
 
+## Collect a forward sample automatically
+
+```bash
+pmrl desk --scan --open
+python experiments/audit_scanner.py
+```
+
+Use a second terminal for the read-only audit. The [scanner guide](scanner.md)
+explains when entries are eligible, how to pause collection and how to
+interpret the uncertainty interval.
+
 ## Price a paper position
 
 ```bash

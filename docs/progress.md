@@ -99,3 +99,19 @@ pending resolution check and CSV export using public data. The browser
 layout was checked at widths from 320 to 1,366 pixels. A fictional weather
 contract verified expiration, refresh, a confirmed payout and both Brier
 scores. Test entries were isolated from the default journal.
+
+## Automated paper scanner on December 28, 2026
+
+The [first prospective scanner protocol](../experiments/scanner-protocol.md)
+was committed before collecting the sample. The first four decisions covered
+the 18:40 UTC window and were skips. The next four covered 18:45 UTC. Three
+passed the recheck. Their combined paper cost of $14.267255 was independently
+recomputed from stored levels, fees and the 0.5¢ per share allowance. These
+three entries all share one five-minute window.
+
+The [scanner guide](scanner.md) explains the live dashboard, automatic outcome
+checks and offline audit. The local suite passed 732 tests with optional
+packages installed. Browser checks covered 320 to 1,320 pixels, switching
+views, inspecting individual entries and exporting the CSV. A separate
+temporary account verified the chart and pause controls. No test positions
+were inserted in the live paper account.

@@ -165,3 +165,36 @@ def test_journal_exit_uses_original_position_and_leaves_it_open(local, monkeypat
     assert local.get("/api/journal").json() == saved
     local.post("/api/resolve", headers=POST, json={}).raise_for_status()
     assert local.post("/api/mark", headers=POST, json=request).status_code == 400
+
+
+def test_scanner_routes_are_local_and_separate_from_personal_forecasts(local):
+    assert 'href="/scanner"' in local.get("/").text
+    page = local.get("/scanner").raise_for_status()
+    assert "Mispricing scanner" in page.text and "/scanner.csv" in page.text
+    state = local.get("/api/scanner").raise_for_status().json()
+    assert state["enabled"] is False and state["observations"] == 0
+    assert state["stats"]["pnl"] is None
+    assert local.post("/api/scanner", headers=POST, json={"enabled": "true"}).status_code == 400
+    assert local.post("/api/scanner", json={"enabled": True}).status_code == 403
+    headers = POST | {"Origin": "https://other.invalid"}
+    assert local.post("/api/scanner", headers=headers, json={"enabled": True}).status_code == 403
+    for switch in [True, False]:
+        action = local.post(
+            "/api/scanner", headers=POST, json={"enabled": switch}
+        ).raise_for_status()
+        assert action.json()["enabled"] is switch
+        assert local.get("/api/scanner").json()["enabled"] is switch
+    assert local.get("/api/journal").json()["items"] == []
+    assert (
+        local.get("/scanner.csv").headers["content-disposition"]
+        == 'attachment; filename="paper-scanner.csv"'
+    )
+
+
+def test_scanner_cli_enables_automation(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        desk, "serve", lambda path, port, launch, scan: seen.append((path, port, launch, scan))
+    )
+    cli.main(["desk", "--scan", "--open"])
+    assert seen == [(Path("runs/desk/forecasts.sqlite3"), 8765, True, True)]

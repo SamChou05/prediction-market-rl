@@ -38,6 +38,7 @@ def _parser() -> argparse.ArgumentParser:
         "--port", type=int, default=8765, help="loopback port, or 0 for an available port"
     )
     desk.add_argument("--journal", type=Path, default=Path("runs/desk/forecasts.sqlite3"))
+    desk.add_argument("--scan", action="store_true", help="enable the automated paper scanner")
     desk.add_argument("--open", action="store_true", help="open your default browser")
     demo = sub.add_parser("demo", help="train a small Q-table and compare it with four rules")
     demo.add_argument("--steps", type=_positive, default=16384, help="training transitions")
@@ -183,6 +184,8 @@ def _run(args):
     if args.command == "desk":
         from pmrl.desk import serve
 
+        if args.scan:
+            return serve(args.journal, args.port, args.open, scan=True)
         return serve(args.journal, args.port, args.open)
     if args.command in {"demo", "evaluate"}:
         return _compare(args)

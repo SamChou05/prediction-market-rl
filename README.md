@@ -8,6 +8,25 @@ A YES share settles at $1 or $0. Buying at 48¢ and selling at 52¢ earns 4¢
 before fees. The hard part is what happens when only one order fills. That
 trade-off drives the entire lab.
 
+## Automatically test a trading signal
+
+Run the [paper scanner](docs/scanner.md) from the repository root with
+[uv](https://docs.astral.sh/uv/).
+
+```bash
+uv run --locked pmrl desk --scan --open
+```
+
+It checks five-minute BTC, ETH, SOL and XRP markets, compares an independent
+Coinbase price estimate to displayed offers and rechecks each qualifying
+signal after a delay. It simulates entries, records skips and verifies
+payouts automatically. Compare gross and net paper results after fees
+and the extra cost allowance. The forecast is a hypothesis under test.
+
+On macOS, double-click **Run Paper Scanner.command** to start or resume it.
+The scanner runs locally while the server is running and the computer is awake.
+Read [the prospective test plan](experiments/scanner-protocol.md).
+
 ## Try a real market
 
 Open the [local paper desk](docs/desk.md) with [uv](https://docs.astral.sh/uv/).
